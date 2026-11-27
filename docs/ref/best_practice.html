@@ -587,11 +587,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>hx_on__after_request<span class="op">=</span><span class="st">"this.reset()"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This works because:</p>
 <ul>
-<li><code>hx-on="event: code"</code> is deprecated; <code>hx-on-event="code"</code> is preferred</li>
-<li>FastHTML converts <code>_</code> to <code>-</code> (so <code>hx_on__after_request</code> becomes <code>hx-on--after-request</code>)</li>
-<li><code>::</code> in HTMX can be used as a shortcut for <code>:htmx:</code>.</li>
-<li>HTMX natively accepts <code>-</code> instead of <code>:</code> (so <code>-htmx-</code> works like <code>:htmx:</code>)</li>
-<li>HTMX accepts e.g <code>after-request</code> as an alternative to camelCase <code>afterRequest</code></li>
+<li><code>hx-on="event: code"</code> is old HTMX v1/v2 syntax, and camelCase names like <code>htmx:afterRequest</code> were replaced by colon-separated names like <code>htmx:after:request</code> in HTMX 4</li>
+<li>FastHTML configures HTMX 4 with <code>metaCharacter="-"</code>, letting <code>-</code> stand in for <code>:</code> in attribute and event names (so <code>hx-on::after:request</code> becomes <code>hx-on--after-request</code>)</li>
+<li><code>::</code> (or <code>--</code> with <code>metaCharacter="-"</code>) is HTMX’s shorthand for <code>:htmx:</code></li>
+<li>FastHTML converts <code>_</code> to <code>-</code>, so <code>hx_on__after_request</code> renders <code>hx-on--after-request</code></li>
 </ul>
 
 

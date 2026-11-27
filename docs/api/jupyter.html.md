@@ -5,6 +5,7 @@
 
 ``` python
 from httpx import get, AsyncClient
+from fastcore.test import expect_fail
 ```
 
 ## Helper functions
@@ -144,6 +145,17 @@ port = 8000
 server = JupyUvi(app, port=port)
 ```
 
+<script>
+["htmx:configRequest","htmx-config-request"].forEach(evt => document.body.addEventListener(evt, (event) => {
+    const ctx = event.detail.ctx;
+    const path = ctx ? ctx.request.action : event.detail.path;
+    if (path.includes('://')) return;
+    const full = `${location.protocol}//${location.hostname}:8000${path}`;
+    if (ctx) { ctx.request.mode = "cors"; ctx.request.action = full; }
+    else { htmx.config.selfRequestsOnly = false; event.detail.path = full; }
+}));
+</script>
+
 ``` python
 get(f'http://localhost:{port}').text
 ```
@@ -188,6 +200,17 @@ server = JupyUviAsync(app, port=port)
 await server.start()
 ```
 
+<script>
+["htmx:configRequest","htmx-config-request"].forEach(evt => document.body.addEventListener(evt, (event) => {
+    const ctx = event.detail.ctx;
+    const path = ctx ? ctx.request.action : event.detail.path;
+    if (path.includes('://')) return;
+    const full = `${location.protocol}//${location.hostname}:8000${path}`;
+    if (ctx) { ctx.request.mode = "cors"; ctx.request.action = full; }
+    else { htmx.config.selfRequestsOnly = false; event.detail.path = full; }
+}));
+</script>
+
 ``` python
 async with AsyncClient() as client:
     r = await client.get(f'http://localhost:{port}')
@@ -199,6 +222,50 @@ print(r.text)
 ``` python
 await server.stop()
 ```
+
+If application startup fails, `nb_serve_async` raises instead of waiting
+for the server to become ready.
+
+``` python
+def fail_startup(): raise RuntimeError('Startup failed')
+with expect_fail(RuntimeError):
+    await asyncio.wait_for(nb_serve_async(FastHTML(on_startup=[fail_startup]), port=0), 1)
+```
+
+    ERROR:    Traceback (most recent call last):
+      File "/Users/jhoward/aai-ws/.venv/lib/python3.13/site-packages/starlette/routing.py", line 661, in lifespan
+        async with self.lifespan_context(app) as maybe_state:
+                   ~~~~~~~~~~~~~~~~~~~~~^^^^^
+      File "/Users/jhoward/aai-ws/fasthtml/fasthtml/core.py", line 671, in __aenter__
+        async def __aenter__(self): return await anext(self.gen)
+                                           ^^^^^^^^^^^^^^^^^^^^^
+      File "/Users/jhoward/aai-ws/fasthtml/fasthtml/core.py", line 691, in _run
+        for f in self.startup: await _handle(f)
+                               ^^^^^^^^^^^^^^^^
+      File "/Users/jhoward/aai-ws/fasthtml/fasthtml/core.py", line 344, in _handle
+        return (await f(*args, **kwargs)) if is_async_callable(f) else await run_in_threadpool(f, *args, **kwargs)
+                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/Users/jhoward/aai-ws/.venv/lib/python3.13/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+        return await anyio.to_thread.run_sync(func)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/Users/jhoward/aai-ws/.venv/lib/python3.13/site-packages/anyio/to_thread.py", line 65, in run_sync
+        return await get_async_backend().run_sync_in_worker_thread(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+      File "/Users/jhoward/aai-ws/.venv/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+        return await future
+               ^^^^^^^^^^^^
+      File "/Users/jhoward/aai-ws/.venv/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+        result = context.run(func, *args)
+      File "<ipython-input-19-3bf88a198c79>", line 1, in fail_startup
+        def fail_startup(): raise RuntimeError('Startup failed')
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    RuntimeError: Startup failed
+
+    ERROR:    Application startup failed. Exiting.
 
 ### Using a notebook as a web app
 
@@ -222,7 +289,8 @@ render_ft()
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.7/dist/htmx.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/fasthtml-js@1.0.12/fasthtml.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/surreal@main/surreal.js"></script><script src="https://cdn.jsdelivr.net/gh/gnat/css-scope-inline@main/script.js"></script><script id="_qGWpz_dLTJO1cUIYhAALpg">if (window.htmx) htmx.process(document.body)</script>
+<meta name="htmx-config" content='{"metaCharacter": "-", "defaultTimeout": 0, "noSwap": [204, 304, "4xx", "5xx"]}'>
+<script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/fasthtml-js@1.0.13/fasthtml.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/surreal@main/surreal.js"></script><script src="https://cdn.jsdelivr.net/gh/gnat/css-scope-inline@main/script.js"></script>
 
 Handlers are written just like a regular web app:
 
@@ -234,13 +302,9 @@ server = JupyUvi(app, port=port)
 (c := Div(''))
 ```
 
-<div class="prose" data-markdown="1">
-
 ``` html
-<div id="_fuWFj2wxSpiMTeGgQWAp-w"></div>
+<div id="_1qKeyBFqTYi0P05bU0yW_w"></div>
 ```
-
-</div>
 
 ``` python
 @rt
@@ -253,13 +317,9 @@ All the usual `hx_*` attributes can be used:
 P('not loaded', hx_get=hoho, hx_trigger='load')
 ```
 
-<div class="prose" data-markdown="1">
-
 ``` html
-<p hx-get="/hoho" hx-trigger="load" id="_gVMtF7qDSACe_tlKedjqng">not loaded</p>
+<p hx-get="/hoho" hx-trigger="load" id="__RfkcAWpQU_5M_2TyUJlbw">not loaded</p>
 ```
-
-</div>
 
 FT components can be used directly both as `id` values and as
 `hx_target` values.
@@ -268,13 +328,9 @@ FT components can be used directly both as `id` values and as
 (c := Div(''))
 ```
 
-<div class="prose" data-markdown="1">
-
 ``` html
-<div id="_yFhzv0uYS4GbME5nOsZZkA"></div>
+<div id="_rrRnoswrQ2_ZCr6uIHUz_Q"></div>
 ```
-
-</div>
 
 ``` python
 @rt
@@ -282,13 +338,9 @@ def foo(): return Div('foo bar')
 P('hi', hx_get=foo, hx_trigger='load', hx_target=c)
 ```
 
-<div class="prose" data-markdown="1">
-
 ``` html
-<p hx-get="/foo" hx-trigger="load" hx-target="#_yFhzv0uYS4GbME5nOsZZkA" id="_10rmKFboQfKCzsdhN4Ce4w">hi</p>
+<p hx-get="/foo" hx-trigger="load" hx-target="#_rrRnoswrQ2_ZCr6uIHUz_Q" id="_UTcUfIqAT8uKQDc-108Uqg">hi</p>
 ```
-
-</div>
 
 ``` python
 server.stop()
@@ -374,6 +426,16 @@ in a separate tab. It returns the page’s FT container:
 view = ws_client(ws_app)
 ```
 
+<a href="http://localhost:8000/" target="_blank">open in browser</a>
+
+<iframe src="http://localhost:8000/" style="width: 100%; height: auto; border: none;" onload="{
+        let frame = this;
+        window.addEventListener('message', function(e) {
+            if (e.source !== frame.contentWindow) return; // Only proceed if the message is from this iframe
+            if (e.data.height) frame.style.height = (e.data.height+1) + 'px';
+        }, false);
+    }" allow="accelerometer; autoplay; camera; clipboard-read; clipboard-write; display-capture; encrypted-media; fullscreen; gamepad; geolocation; gyroscope; hid; identity-credentials-get; idle-detection; magnetometer; microphone; midi; payment; picture-in-picture; publickey-credentials-get; screen-wake-lock; serial; usb; web-share; xr-spatial-tracking"></iframe> 
+
 Wait for the iframe or linked page to load before running this cell.
 `set` replaces the container’s children and pushes the updated container
 to each connected browser. Run it again with different content to try
@@ -383,16 +445,14 @@ another layout:
 view.set(H2('Live prototype'), P('Waiting for an update', id='status'));
 ```
 
-To update an existing element by ID, send a matching FT element from
-another cell. This updates the browser without changing the Python-side
-`view`; another `view.set(...)` replaces the browser content with the
-new Python-side content.
+To update an existing element by ID, send a matching FT element with
+`hx_swap_oob='true'` from another cell. This updates the browser without
+changing the Python-side `view`; another `view.set(...)` replaces the
+browser content with the new Python-side content.
 
 ``` python
-await send(P('Updated from a later cell', id='status'))
+await send(P('Updated from a later cell', id='status', hx_swap_oob='true'))
 ```
-
-Stop the server when you have finished experimenting:
 
 ``` python
 await ws_server.stop()

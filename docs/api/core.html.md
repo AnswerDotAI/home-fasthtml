@@ -117,7 +117,7 @@ def parsed_date(
 parsed_date('2pm')
 ```
 
-    datetime.datetime(2026, 3, 30, 14, 0)
+    datetime.datetime(2026, 11, 27, 14, 0)
 
 ``` python
 isinstance(date.fromtimestamp(0), date)
@@ -378,6 +378,10 @@ test_eq(res.status_code, 400)
 res.text
 ```
 
+    Did not find CR at end of boundary (5)
+
+    'Invalid multipart data.'
+
 A JSON body that does not decode, or decodes to something other than an
 object (an array, say), cannot supply route parameters, so it is refused
 with 400 rather than failing inside the form conversion:
@@ -389,6 +393,8 @@ res = client.post('/', content=b'not json', headers={'content-type':'application
 test_eq(res.status_code, 400)
 res.text
 ```
+
+    'Invalid JSON body'
 
 ``` python
 async def f(req): return Response(str(req.query_params.getlist('x')))
@@ -433,7 +439,7 @@ response = client.post('/?a=1', data=d)
 print(response.text)
 ```
 
-    {'req': <starlette.requests.Request object>, 'this': <starlette.applications.Starlette object>, 'a': '1', 'b': HttpHeader(k='value1', v='value3'), 'state': <starlette.datastructures.State object>}
+    {'req': <starlette.requests.Request object at 0x10d5a2620>, 'this': <starlette.applications.Starlette object at 0x10d998050>, 'a': '1', 'b': HttpHeader(k='value1', v='value3'), 'state': <starlette.datastructures.State object at 0x10d9983e0>}
 
 ``` python
 def g(req, this:Starlette, a:str, b:HttpHeader): ...
@@ -447,7 +453,7 @@ response = client.post('/?a=1', data=d)
 print(response.text)
 ```
 
-    {'req': <starlette.requests.Request object>, 'this': <starlette.applications.Starlette object>, 'a': '1', 'b': HttpHeader(k='value1', v='value3')}
+    {'req': <starlette.requests.Request object at 0x10d5a2620>, 'this': <starlette.applications.Starlette object at 0x10d4b6c30>, 'a': '1', 'b': HttpHeader(k='value1', v='value3')}
 
 ``` python
 class Bar(BasicRepr):
@@ -484,7 +490,7 @@ response = client.post('/', json={}) # no param in request
 print(response.text)
 ```
 
-    {'req': <starlette.requests.Request object>, 'this': <starlette.applications.Starlette object>, 'a': ''}
+    {'req': <starlette.requests.Request object at 0x10d5a2620>, 'this': <starlette.applications.Starlette object at 0x10d903570>, 'a': ''}
 
 If we remove the default value and re-run the request, we should get the
 following error `Missing required field: a`.
@@ -565,7 +571,7 @@ with cli.websocket_connect('/') as ws:
 
 ``` python
 def EventStream(
-    s
+    s, headers:NoneType=None
 ):
 ```
 
@@ -700,7 +706,7 @@ The FastHTML `exts` param supports the following:
 print(' '.join(htmx_exts))
 ```
 
-    morph head-support preload class-tools loading-states multi-swap path-deps remove-me debug ws chunked-transfer
+    morph head-support preload class-tools loading-states multi-swap path-deps remove-me debug ws ws4 chunked-transfer sse4 live multipart
 
 ------------------------------------------------------------------------
 
@@ -752,7 +758,7 @@ test_eq(res, '/foo/5/bar/42?b=&c=1&c=2&e=')
 
 ``` python
 def def_hdrs(
-    htmx:bool=True, htmx4:bool=False, surreal:bool=True
+    htmx:bool=True, htmx4:bool=True, surreal:bool=True, htmx_cfg:NoneType=None
 ):
 ```
 
@@ -764,12 +770,35 @@ def def_hdrs(
 
 ``` python
 def Lifespan(
-    startup:NoneType=None, shutdown:NoneType=None, ls:NoneType=None
+    startup:NoneType=None, shutdown:NoneType=None, ls:NoneType=None, bg:NoneType=None
 ):
 ```
 
-*Combine `on_startup`/`on_shutdown` callbacks and an optional lifespan
-generator into one context manager*
+*Combine `on_startup`/`on_shutdown` callbacks, background startup tasks,
+and an optional lifespan generator into one context manager*
+
+Use `FastHTML(sess_cls=BearerSessionMiddleware)` to accept the signed
+session cookie’s value as `Authorization: Bearer ...`. The header
+overrides the session cookie; an invalid header never falls back to it.
+Signing and expiry remain those of Starlette’s `SessionMiddleware`.
+Other cookies are retained. Set `bearer_path` to limit this transport to
+a path prefix when other routes use their own Authorization headers.
+
+------------------------------------------------------------------------
+
+### BearerSessionMiddleware
+
+``` python
+def BearerSessionMiddleware(
+    app, secret_key, bearer_path:str='/', *, session_cookie:str='session',
+    max_age:int | None=1209600, # 14 days, in seconds
+    path:str='/', same_site:"Literal['lax', 'strict', 'none']"='lax', https_only:bool=False, domain:str | None=None,
+    partitioned:bool=False
+):
+```
+
+*Accept signed session cookies through Authorization within
+`bearer_path`.*
 
 ------------------------------------------------------------------------
 
@@ -780,11 +809,11 @@ def FastHTML(
     debug:bool=False, routes:NoneType=None, middleware:NoneType=None, title:str='FastHTML page',
     exception_handlers:NoneType=None, on_startup:NoneType=None, on_shutdown:NoneType=None, lifespan:NoneType=None,
     hdrs:NoneType=None, ftrs:NoneType=None, exts:NoneType=None, before:NoneType=None, after:NoneType=None,
-    surreal:bool=True, htmx:bool=True, htmx4:bool=False, default_hdrs:bool=True, sess_cls:type=SessionMiddleware,
-    secret_key:NoneType=None, session_cookie:str='session_', max_age:int=31536000, sess_path:str='/',
-    same_site:str='lax', sess_https_only:bool=False, sess_domain:NoneType=None, key_fname:str='.sesskey',
-    body_wrap:function=noop_body, htmlkw:NoneType=None, nb_hdrs:bool=False, canonical:bool=True,
-    max_part_size:int=104857600, **bodykw
+    surreal:bool=True, htmx:bool=True, htmx4:bool=True, htmx_cfg:NoneType=None, default_hdrs:bool=True,
+    sess_cls:type=SessionMiddleware, secret_key:NoneType=None, session_cookie:str='session_', max_age:int=31536000,
+    sess_path:str='/', same_site:str='lax', sess_https_only:bool=False, sess_domain:NoneType=None,
+    key_fname:str='.sesskey', body_wrap:function=noop_body, htmlkw:NoneType=None, nb_hdrs:bool=False,
+    canonical:bool=True, max_part_size:int=104857600, **bodykw
 ):
 ```
 
@@ -1377,6 +1406,9 @@ def _(htmx): return htmx.request
 @app.get("/hxtest2")
 def _(foo:HtmxHeaders, req): return foo.request
 
+@app.get('/hxprompt')
+def _(hx_prompt:str, htmx:HtmxHeaders): return JSONResponse([hx_prompt, htmx.prompt])
+
 @app.get("/app")
 def _(app): return app.chk
 
@@ -1399,6 +1431,11 @@ test_r(cli, '/ua', 'FastHTML', headers={'User-Agent':'FastHTML'})
 test_r(cli, '/hxtest' , '1', headers={'HX-Request':'1'})
 test_r(cli, '/hxtest2', '1', headers={'HX-Request':'1'})
 test_r(cli, '/app' , 'foo')
+for headers, expected in [
+    ({'HX-Prompt':'%20 + 100%'}, '%20 + 100%'),
+    ({'HX-Prompt':'Hi%20%C3%A9+%2520', 'HX-Request-Type':'partial'}, 'Hi é+%20'),
+    ({'HX-Prompt':'Hi%20%C3%A9%2B%2520', 'HX-Prompt-URI-AutoEncoded':'true'}, 'Hi é+%20')]:
+    test_eq(cli.get('/hxprompt', headers=headers).json(), [expected, expected])
 ```
 
 ``` python
@@ -1557,9 +1594,9 @@ time.sleep(0.01)
 cli.get('/getsess').text
 ```
 
-    Set to 2026-06-29 21:09:52.332526
+    Set to 2026-11-27 10:21:37.628936
 
-    'Session time: 2026-06-29 21:09:52.332526'
+    'Session time: 2026-11-27 10:21:37.628936'
 
 ``` python
 @rt("/sess-first")
@@ -1602,12 +1639,18 @@ from fasthtml.authmw import user_pwd_auth
 
 ``` python
 def _not_found(req, exc): return Div('nope')
+async def _error(req, exc): return dict(error=exc.detail)
 
-app,cli,rt = get_cli(FastHTML(exception_handlers={404:_not_found}))
+app,cli,rt = get_cli(FastHTML(exception_handlers={404:_not_found, HTTPException:_error}))
 
 txt = cli.get('/').text
 assert '<div>nope</div>' in txt
 assert '<!doctype html>' in txt
+
+@rt('/forbidden')
+def get(): raise HTTPException(403, 'forbidden')
+res = cli.get('/forbidden')
+test_eq((res.status_code, res.json()), (403, dict(error='forbidden')))
 ```
 
 ``` python
@@ -1642,46 +1685,35 @@ test_eq(cli.get('/locked').text, 'not authenticated')
 test_eq(cli.get('/locked', auth=("testuser","spycraft")).text, 'Hello, testuser')
 ```
 
-Check that afterware like toasts are called correctly.
+HTMX4 (default) fragment requests receive toast partials; full pages
+render the toast container. Set `htmx=False` when supplying your own
+HTMX4 script, or `htmx4=False` for legacy HTMX2 OOB toasts.
 
 ``` python
 from fasthtml.toaster import *
 ```
 
 ``` python
-app,cli,rt = get_cli(FastHTML())
-
-# Modified toast functions to test resp logic
-def toast_after_(resp, req, sess):
-    if sk in sess and (not resp or isinstance(resp, (tuple,FT,FtResponse))):
-        sess['toast_duration'] = req.app.state.toast_duration
-        # We will activate the toast depending on the content of the response
-        if str('love') in str(resp): req.injects.append(render_toasts(sess))
-
-def setup_toasts_(app, duration=5000):
-    app.state.toast_duration = duration
-    app.hdrs += [Style(toast_css), Script(js)]
-    app.after.append(toast_after_)
-
-setup_toasts_(app)
-
+app,cli,rt = get_cli(FastHTML(htmx=False, hdrs=[htmx4src]))
+setup_toasts(app)
 tm = 'Here is a toast!'
-
-@rt("/")
-def index(sess): 
-    add_toast(sess, tm, "success")
-    return P("I love toast!")
-
-@rt("/no-toast")
-def no_toast(sess):
-    add_toast(sess, tm, "success")
-    return P("I hate toast!")
-
-r = cli.get('/no-toast')
-assert not tm in r.text
-
-r = cli.get('/')
-assert tm in r.text
+def index(sess):
+    add_toast(sess, tm, 'success')
+    return P('I love toast!')
+rt('/')(index)
+page = cli.get('/').text
+test_eq(page.count(htmx4src.attrs['src']), 1)
+test_eq(page.count(f'id="{tcid}"'), 1)
+assert '<hx-partial' not in page
+assert '<hx-partial' not in cli.get('/', headers={'hx-request':'1', 'hx-history-restore-request':'1'}).text
+r = cli.get('/', **hxhdr)
+assert tm in r.text and '<hx-partial ' in r.text and f'hx-target="#{tcid}"' in r.text
+assert 'hx-swap="beforeend"' in r.text and 'hx-swap-oob' not in r.text
+legacy,legacy_cli,legacy_rt = get_cli(FastHTML(htmx4=False))
+setup_toasts(legacy)
+legacy_rt('/')(index)
+r = legacy_cli.get('/', **hxhdr)
+assert tm in r.text and 'hx-swap-oob=' in r.text
 ```
 
 Here’s a quick sanity check to confirm that toasts are rendered in the
@@ -1705,14 +1737,23 @@ test_eq(app._stopped, True)
 
 ``` python
 app,cli,rt = get_cli(FastHTML())
+log = []
 
-@app.on_event('startup')
-def _(): app._evt = 'fired'
+@app.startup
+def _(): log.append('start')
+@app.startup(bg=True)
+async def _():
+    log.append('bg')
+    try: await asyncio.Event().wait()
+    finally: log.append('bg_done')
+@app.shutdown
+def _(): log.append('stop')
 
 @rt
-def index(): return app._evt
+def index(): return ','.join(log)
 
-with cli: test_eq(cli.get('/').text, 'fired')
+with cli: test_eq(cli.get('/').text, 'start,bg')
+test_eq(log, ['start', 'bg', 'bg_done', 'stop'])
 ```
 
 A route-level `before` can set session data, short-circuit with a
@@ -2018,11 +2059,12 @@ cli.get('/getcookie').text
         <link rel="canonical" href="https://testserver/setcookie">
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.7/dist/htmx.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/fasthtml-js@1.0.12/fasthtml.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/surreal@main/surreal.js"></script><script src="https://cdn.jsdelivr.net/gh/gnat/css-scope-inline@main/script.js"></script>  </head>
+        <meta name="htmx-config" content='{"metaCharacter": "-", "defaultTimeout": 0, "noSwap": [204, 304, "4xx", "5xx"]}'>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/fasthtml-js@1.0.13/fasthtml.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/surreal@main/surreal.js"></script><script src="https://cdn.jsdelivr.net/gh/gnat/css-scope-inline@main/script.js"></script>  </head>
       <body></body>
     </html>
 
-    'Cookie was set at time 21:09:55.336114'
+    'Cookie was set at time 10:21:37.721423'
 
 ------------------------------------------------------------------------
 

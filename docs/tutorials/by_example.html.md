@@ -70,18 +70,14 @@ page = Html(
 print(to_xml(page))
 ```
 
-    <!doctype html></!doctype>
-
+    <!doctype html>
     <html>
       <head>
         <title>Some page</title>
       </head>
       <body>
         <div class="myclass">
-    Some text, 
-          <a href="https://example.com">A link</a>
-          <img src="https://placehold.co/200">
-        </div>
+    Some text, <a href="https://example.com">A link</a><img src="https://placehold.co/200">    </div>
       </body>
     </html>
 
@@ -89,17 +85,14 @@ print(to_xml(page))
 show(page)
 ```
 
-<!doctype html></!doctype>
-&#10;<html>
+<!doctype html>
+<html>
   <head>
     <title>Some page</title>
   </head>
   <body>
     <div class="myclass">
-Some text, 
-      <a href="https://example.com">A link</a>
-      <img src="https://placehold.co/200">
-    </div>
+Some text, <a href="https://example.com">A link</a><img src="https://placehold.co/200">    </div>
   </body>
 </html>
 
@@ -153,15 +146,15 @@ r = client.get("/")
 print(r.text)
 ```
 
+    <!doctype html>
     <html>
-      <head><title>Some page</title>
-    </head>
-      <body><div class="myclass">
-    Some text, 
-      <a href="https://example.com">A link</a>
-      <img src="https://placehold.co/200">
-    </div>
-    </body>
+      <head>
+        <title>Some page</title>
+      </head>
+      <body>
+        <div class="myclass">
+    Some text, <a href="https://example.com">A link</a><img src="https://placehold.co/200">    </div>
+      </body>
     </html>
 
 FastHTML wraps things in an Html tag if you don’t do it yourself (unless
@@ -182,23 +175,21 @@ client = TestClient(app)
 print(client.get("/").text)
 ```
 
-    <!doctype html></!doctype>
-
+    <!doctype html>
     <html>
       <head>
         <title>Page Demo</title>
-        <meta charset="utf-8"></meta>
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></meta>
-        <script src="https://unpkg.com/htmx.org@next/dist/htmx.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/gh/answerdotai/surreal@1.3.0/surreal.js"></script>
-        <script src="https://cdn.jsdelivr.net/gh/gnat/css-scope-inline@main/script.js"></script>
-      </head>
+        <link rel="canonical" href="https://testserver/">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="htmx-config" content='{"metaCharacter": "-", "defaultTimeout": 0, "noSwap": [204, 304, "4xx", "5xx"]}'>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/fasthtml-js@1.0.13/fasthtml.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/surreal@main/surreal.js"></script><script src="https://cdn.jsdelivr.net/gh/gnat/css-scope-inline@main/script.js"></script>  </head>
       <body>
-    <div>
-      <h1>Hello, World</h1>
-      <p>Some text</p>
-      <p>Some more text</p>
-    </div>
+        <div>
+          <h1>Hello, World</h1>
+          <p>Some text</p>
+          <p>Some more text</p>
+        </div>
       </body>
     </html>
 
@@ -332,8 +323,7 @@ from fasthtml.pico import picolink
 print(to_xml(picolink))
 ```
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@latest/css/pico.min.css">
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sveti/blades@latest/css/pico.min.css">
     <style>:root { --pico-font-size: 100%; }</style>
 
 <div>
@@ -662,8 +652,8 @@ grid = Html(
 show(grid)
 ```
 
-<!doctype html></!doctype>
-&#10;<html>
+<!doctype html>
+<html>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flexboxgrid/6.3.1/flexboxgrid.min.css" type="text/css">
   <div class="row" style="color: #fff;">
     <div class="col-xs-12">
@@ -874,7 +864,7 @@ def get_img(fn:str, path:str, ext:str): return f"Getting {fn}.{ext} from /{path}
 cli.get('/static/foo/jph.ico').text
 ```
 
-    'Getting jph.ico from /foo/'
+    'Getting jph.ico from /foo'
 
 Using an enum (try using a string that isn’t in the enum):
 
@@ -987,7 +977,7 @@ def setc(req):
 cli.get('/setcookie').text
 ```
 
-    'Set to 2024-07-20 23:14:54.364793'
+    'Set to 2026-11-27 10:21:37.429176'
 
 ``` python
 @app.get("/getcookie")
@@ -996,7 +986,7 @@ def getc(now:parsed_date): return f'Cookie was set at time {now.time()}'
 cli.get('/getcookie').text
 ```
 
-    'Cookie was set at time 23:14:54.364793'
+    'Cookie was set at time 10:21:37.429176'
 
 ### User Agent and HX-Request
 
@@ -1094,14 +1084,14 @@ HTMX goodies. For example, say we have a website we want to setup a
 websocket, you can simply:
 
 ``` python
-def mk_inp(): return Input(id='msg')
+def mk_inp(**kw): return Input(id='msg', **kw)
 
 @rt('/')
 async def get(request):
     cts = Div(
         Div(id='notifications'),
-        Form(mk_inp(), id='form', ws_send=True),
-        hx_ext='ws', ws_connect='/ws')
+        Form(mk_inp(), id='form', hx_ws_send=True),
+        hx_ws_connect='/ws')
     return Titled('Websocket Test', cts)
 ```
 
@@ -1112,17 +1102,18 @@ submitted. Let’s go ahead and handle this route:
 ``` python
 @app.ws('/ws')
 async def ws(msg:str, send):
-    await send(Div('Hello ' + msg, id="notifications"))
+    await send(Div('Hello ' + msg, id="notifications", hx_swap_oob='true'))
     await sleep(2)
-    return Div('Goodbye ' + msg, id="notifications"), mk_inp()
+    return Div('Goodbye ' + msg, id="notifications", hx_swap_oob='true'), mk_inp(hx_swap_oob='true')
 ```
 
-One thing you might have noticed is a lack of target id for our
-websocket trigger for swapping HTML content. This is because HTMX always
-swaps content with websockets with Out of Band Swaps. Therefore, HTMX
-will look for the id in the returned HTML content from the server for
-determining what to swap. To send stuff to the client, you can either
-use the `send` parameter or simply return the content or both!
+One thing you might have noticed is a lack of target id on our websocket
+trigger. Because we mark the returned elements with `hx_swap_oob='true'`
+(or wrap them in `HxPartial(..., hx_target='#...')`), HTMX swaps each
+element out of band into the matching `id` on the page instead of
+replacing the whole `hx_ws_connect` container. To send stuff to the
+client, you can either use the `send` parameter or simply return the
+content or both!
 
 Now, sometimes you might want to perform actions when a client connects
 or disconnects such as add or remove a user from a player queue. To hook
@@ -1132,16 +1123,16 @@ function to the `app.ws` decorator:
 ``` python
 async def on_connect(send):
     print('Connected!')
-    await send(Div('Hello, you have connected', id="notifications"))
+    await send(Div('Hello, you have connected', id="notifications", hx_swap_oob='true'))
 
 async def on_disconnect(ws):
     print('Disconnected!')
 
 @app.ws('/ws', conn=on_connect, disconn=on_disconnect)
 async def ws(msg:str, send):
-    await send(Div('Hello ' + msg, id="notifications"))
+    await send(Div('Hello ' + msg, id="notifications", hx_swap_oob='true'))
     await sleep(2)
-    return Div('Goodbye ' + msg, id="notifications"), mk_inp()
+    return Div('Goodbye ' + msg, id="notifications", hx_swap_oob='true'), mk_inp(hx_swap_oob='true')
 ```
 
 ## Full Example \#3 - Chatbot Example with DaisyUI Components
@@ -1344,12 +1335,12 @@ for your app and define a websocket route:
 
 ``` python
 ...
-app = FastHTML(hdrs=(picolink, gridlink, css, htmx_ws), exts='ws')
+app = FastHTML(hdrs=(picolink, gridlink, css), exts='ws')
 
 player_queue = []
 async def update_players():
     for i, player in enumerate(player_queue):
-        try: await player(Grid())
+        try: await player(Grid()(hx_swap_oob='true'))
         except: player_queue.pop(i)
 async def on_connect(send): player_queue.append(send)
 async def on_disconnect(send): await update_players()
@@ -1357,7 +1348,7 @@ async def on_disconnect(send): await update_players()
 @app.ws('/gol', conn=on_connect, disconn=on_disconnect)
 async def ws(msg:str, send): pass
 
-def Home(): return Title('Game of Life'), Main(gol, Div(Grid(), id='gol', cls='row center-xs'), hx_ext="ws", ws_connect="/gol")
+def Home(): return Title('Game of Life'), Main(gol, Div(Grid(), id='gol', cls='row center-xs'), hx_ws_connect="/gol")
 
 @rt('/update')
 async def put(x: int, y: int):
@@ -1369,11 +1360,10 @@ async def put(x: int, y: int):
 Here we simply keep track of all the players that have connected or
 disconnected to our site and when an update occurs, we send updates to
 all the players still connected via websockets. Via HTMX, you are still
-simply exchanging HTML from the server to the client and will swap in
-the content based on how you setup your `hx_swap` attribute. There is
-only one difference, that being all swaps are OOB. You can find more
-information on the HTMX websocket extension documentation page
-[here](https://github.com/bigskysoftware/htmx-extensions/blob/main/src/ws/README.md).
+simply exchanging HTML from the server to the client, and marking
+`Grid()` with `hx_swap_oob='true'` swaps it out of band into the
+matching `#grid` element on each player’s page. You can find more
+information in the [HTMX 4 documentation](https://four.htmx.org/docs/).
 You can find a full fledge hosted example of this app
 [here](https://game-of-life-production-ed7f.up.railway.app/).
 
@@ -1409,8 +1399,7 @@ print(to_xml(Div(p, "more text", cls="container")))
 
     <div class="container">
       <div>Jonathan is 28 years old.</div>
-    more text
-    </div>
+    more text</div>
 
 In the examples, you’ll see we often patch in `__ft__` methods to
 existing classes to control how they’re rendered. For example, if Person
@@ -1428,16 +1417,11 @@ show(p)
 ```
 
 <div>
-Person info:
-  <ul>
+Person info:  <ul>
     <li>
-Name:
-Jonathan
-    </li>
+Name:Jonathan    </li>
     <li>
-Age:
-28
-    </li>
+Age:28    </li>
   </ul>
 </div>
 
@@ -1468,9 +1452,9 @@ matching a selector, including the element that triggered the event.
 Here’s the code for reference:
 
 ``` javascript
-export function proc_htmx(sel, func) {
+function proc_htmx(sel, func) {
   htmx.onLoad(elt => {
-    const elements = htmx.findAll(elt, sel);
+    const elements = Array.from(elt.querySelectorAll(sel));
     if (elt.matches(sel)) elements.unshift(elt)
     elements.forEach(func);
   });

@@ -348,6 +348,11 @@ def OAuth(
 ):
 ```
 
+Requests with `Accept: application/json` or `Accept: text/event-stream`
+receive a JSON 401 instead of an authentication redirect. An explicit
+non-redirect response from `check_invalid` keeps its status and body.
+Browser requests keep the sign-in redirect.
+
 ### Google helpers
 
 ------------------------------------------------------------------------

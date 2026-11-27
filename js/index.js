@@ -235,7 +235,7 @@ async def put(todo: Todo):
 @rt("/todos/{id}")
 async def get(id:int):
   todo = todos.get(id)
-  btn = Button('delete', hx_delete=f'/todos/{todo.id}', target_id=tid(todo.id), hx_swap="outerHTML")
+  btn = Button('delete', hx_delete=f'/todos/{todo.id}', target_id=tid(todo.id), hx_swap="outerHTML swapEmpty:true")
   return Div(Div(todo.title), btn)
 
 if __name__ == '__main__': 

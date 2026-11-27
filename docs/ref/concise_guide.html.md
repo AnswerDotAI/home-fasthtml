@@ -31,6 +31,9 @@ Things to remember when writing FastHTML apps:
 - When a title is needed with a response, use `Titled`; note that that
   already wraps children in `Container`, and already includes both the
   meta title as well as the H1 element.
+- FastHTML defaults to HTMX 4 (with `metaCharacter='-'`, so colon
+  modifiers like `:inherited` become `_inherited` in Python,
+  e.g. `hx_target_inherited`); pass `htmx4=False` for legacy HTMX 2.
 
 ## Minimal App
 
@@ -457,11 +460,10 @@ FastHTML supports the HTMX SSE extension.
 
 ``` python
 import random
-hdrs=(Script(src="https://unpkg.com/htmx-ext-sse@2.2.3/sse.js"),)
-app,rt = fast_app(hdrs=hdrs)
+app,rt = fast_app(exts='sse4')
 
 @rt
-def index(): return Div(hx_ext="sse", sse_connect="/numstream", hx_swap="beforeend show:bottom", sse_swap="message")
+def index(): return Div(hx_sse_connect="/numstream", hx_swap="beforeend show:bottom")
 
 # `signal_shutdown()` gets an event that is set on shutdown
 shutdown_event = signal_shutdown()
@@ -480,29 +482,29 @@ async def numstream(): return EventStream(number_generator())
 FastHTML provides useful tools for HTMX’s websockets extension.
 
 ``` python
-# These HTMX extensions are available through `exts`:
-#   head-support preload class-tools loading-states multi-swap path-deps remove-me ws chunked-transfer
+# HTMX 4 extensions available through `exts` include: ws, sse4, live, multipart
+# (when `htmx4=True`, `exts='ws'` loads HTMX 4's `hx-ws` extension)
 app, rt = fast_app(exts='ws')
 
-def mk_inp(): return Input(id='msg', autofocus=True)
+def mk_inp(**kw): return Input(id='msg', autofocus=True, **kw)
 
 @rt
 async def index(request):
-    # `ws_send` tells HTMX to send a message to the nearest websocket based on the trigger for the form element
+    # `hx_ws_send` tells HTMX to send a message to the nearest websocket based on the trigger for the form element
     cts = Div(
         Div(id='notifications'),
-        Form(mk_inp(), id='form', ws_send=True),
-        hx_ext='ws', ws_connect='/ws')
+        Form(mk_inp(), id='form', hx_ws_send=True),
+        hx_ws_connect='/ws')
     return Titled('Websocket Test', cts)
 
-async def on_connect(send): await send(Div('Hello, you have connected', id="notifications"))
+async def on_connect(send): await send(Div('Hello, you have connected', id="notifications", hx_swap_oob='true'))
 async def on_disconnect(ws): print('Disconnected!')
 
 @app.ws('/ws', conn=on_connect, disconn=on_disconnect)
 async def ws(msg:str, send):
-    # websocket hander returns/sends are treated as OOB swaps
-    await send(Div('Hello ' + msg, id="notifications"))
-    return Div('Goodbye ' + msg, id="notifications"), mk_inp()
+    # In HTMX 4, websocket responses set `hx_swap_oob='true'` (or use `Partial`) to target elements by id
+    await send(Div('Hello ' + msg, id="notifications", hx_swap_oob='true'))
+    return Div('Goodbye ' + msg, id="notifications", hx_swap_oob='true'), mk_inp(hx_swap_oob='true')
 ```
 
 Sample chatbot that uses FastHTML’s `setup_ws` function:
@@ -514,14 +516,14 @@ msgs = []
 
 @rt('/')
 def home():
-    return Div(hx_ext='ws', ws_connect='/ws')(
+    return Div(hx_ws_connect='/ws')(
         Div(Ul(*[Li(m) for m in msgs], id='msg-list')),
-        Form(Input(id='msg'), id='form', ws_send=True)
+        Form(Input(id='msg'), id='form', hx_ws_send=True)
     )
 
 async def ws(msg:str):
     msgs.append(msg)
-    await send(Ul(*[Li(m) for m in msgs], id='msg-list'))
+    await send(Ul(*[Li(m) for m in msgs], id='msg-list', hx_swap_oob='true'))
 
 send = setup_ws(app, ws)
 ```

@@ -26,8 +26,8 @@ Here’s an example of a basic websocket route:
 ``` python
 @app.ws('/ws', conn=on_conn, disconn=on_disconn)
 async def on_message(msg:str, send):
-    await send(Div('Hello ' + msg, id='notifications'))
-    await send(Div('Goodbye ' + msg, id='notifications'))
+    await send(Div('Hello ' + msg, id='notifications', hx_swap_oob='true'))
+    await send(Div('Goodbye ' + msg, id='notifications', hx_swap_oob='true'))
 ```
 
 The `on_message` function is the main function that is called when a
@@ -46,7 +46,7 @@ like this:
 
 ``` python
 async def on_conn(send):
-    await send(Div('Hello, world!'))
+    await send(Div('Hello, world!', id='notifications', hx_swap_oob='true'))
 ```
 
 Or if we receive a message from the client, we can send a message back
@@ -55,9 +55,9 @@ to them:
 ``` python
 @app.ws('/ws', conn=on_conn, disconn=on_disconn)
 async def on_message(msg:str, send):
-    await send(Div('You said: ' + msg, id='notifications'))
+    await send(Div('You said: ' + msg, id='notifications', hx_swap_oob='true'))
     # or...
-    return Div('You said: ' + msg, id='notifications')
+    return Div('You said: ' + msg, id='notifications', hx_swap_oob='true')
 ```
 
 On the client side, we can use HTMX’s websocket extension to open a
@@ -72,17 +72,16 @@ app = FastHTML(exts='ws')
 def home():
     cts = Div(
         Div(id='notifications'),
-        Form(Input(id='msg'), id='form', ws_send=True),
-        hx_ext='ws', ws_connect='/ws')
+        Form(Input(id='msg'), id='form', hx_ws_send=True),
+        hx_ws_connect='/ws')
     return Titled('Websocket Test', cts)
 ```
 
-This will create a websocket connection to the server on route `/ws`,
-and send any form submissions to the server via the websocket. The
-server will then respond by sending a message back to the client. The
-client will then update the message div with the message from the server
-using Out of Band Swaps, which means that the content is swapped with
-the same id without reloading the page.
+This creates a websocket connection to the server on route `/ws` and
+sends form submissions over it. The server responds by sending HTML back
+to the client. Because each response element sets `hx_swap_oob='true'`
+(or wraps updates in `Partial`), HTMX updates the matching element with
+the same `id` without reloading the page.
 
 <div>
 
@@ -106,13 +105,13 @@ rt = app.route
 def get():
     cts = Div(
         Div(id='notifications'),
-        Form(Input(id='msg'), id='form', ws_send=True),
-        hx_ext='ws', ws_connect='/ws')
+        Form(Input(id='msg'), id='form', hx_ws_send=True),
+        hx_ws_connect='/ws')
     return Titled('Websocket Test', cts)
 
 @app.ws('/ws')
 async def ws(msg:str, send):
-    await send(Div('Hello ' + msg, id='notifications'))
+    await send(Div('Hello ' + msg, id='notifications', hx_swap_oob='true'))
 
 serve()
 ```
@@ -140,7 +139,7 @@ def get(session):
 
 @app.ws('/ws')
 async def ws(msg:str, send, session):
-    await send(Div(f'Hello {session.get("person")}' + msg, id='notifications'))
+    await send(Div(f'Hello {session.get("person")}' + msg, id='notifications', hx_swap_oob='true'))
 
 serve()
 ```
@@ -163,8 +162,8 @@ msgs = []
 @rt('/')
 def home(): return Div(
     Div(Ul(*[Li(m) for m in msgs], id='msg-list')),
-    Form(Input(id='msg'), id='form', ws_send=True),
-    hx_ext='ws', ws_connect='/ws')
+    Form(Input(id='msg'), id='form', hx_ws_send=True),
+    hx_ws_connect='/ws')
 ```
 
 Now, let’s handle the websocket connection. We’ll add a new route for
@@ -181,7 +180,7 @@ def on_disconn(ws): users.pop(str(id(ws)), None)
 async def ws(msg:str):
     msgs.append(msg)
     # Use associated `send` function to send message to each user
-    for u in users.values(): await u(Ul(*[Li(m) for m in msgs], id='msg-list'))
+    for u in users.values(): await u(Ul(*[Li(m) for m in msgs], id='msg-list', hx_swap_oob='true'))
 
 serve()
 ```

@@ -107,10 +107,10 @@ def ft1(): return Html(Div('Text.'))
 print(cli.get('/ft1').text)
 ```
 
-     <!doctype html>
-     <html>
-       <div>Text.</div>
-     </html>
+    <!doctype html>
+    <html>
+      <div>Text.</div>
+    </html>
 
 Handler functions can return
 [`FT`](https://www.fastht.ml/docs/explains/explaining_xt_components.html)
@@ -124,10 +124,10 @@ def autopost(): return Html(Div('Text.', hx_post=yoyo.to()))
 print(cli.get('/autopost').text)
 ```
 
-     <!doctype html>
-     <html>
-       <div hx-post="/yoyo">Text.</div>
-     </html>
+    <!doctype html>
+    <html>
+      <div hx-post="/yoyo">Text.</div>
+    </html>
 
 The `rt` decorator modifies the `yoyo` function by adding a `to()`
 method. This method returns the route path associated with the handler.
@@ -150,12 +150,12 @@ def autoget(): return Html(Body(Div('Text.', cls='px-2', hx_post=show_host.to(a=
 print(cli.get('/autoget').text)
 ```
 
-     <!doctype html>
-     <html>
-       <body>
-         <div hx-post="/hostie?a=b" class="px-2">Text.</div>
-       </body>
-     </html>
+    <!doctype html>
+    <html>
+      <body>
+        <div hx-post="/hostie?a=b" class="px-2">Text.</div>
+      </body>
+    </html>
 
 The `rt()` method of handler functions can also accept parameters. When
 called with parameters, it returns the route path with a query string
@@ -177,25 +177,19 @@ def get(): return Title('Foo'),H1('bar')
 print(cli.get('/ft2').text)
 ```
 
-     <!doctype html>
-     <html>
-       <head>
-         <title>Foo</title>
-         <meta charset="utf-8">
-         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/fasthtml-js@1.0.12/fasthtml.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/surreal@main/surreal.js"></script><script src="https://cdn.jsdelivr.net/gh/gnat/css-scope-inline@main/script.js"></script><script>
-        function sendmsg() {
-            window.parent.postMessage({height: document.documentElement.offsetHeight}, '*');
-        }
-        window.onload = function() {
-            sendmsg();
-            document.body.addEventListener('htmx:afterSettle',    sendmsg);
-            document.body.addEventListener('htmx:wsAfterMessage', sendmsg);
-        };</script>   </head>
-       <body>
-         <h1>bar</h1>
-       </body>
-     </html>
+    <!doctype html>
+    <html>
+      <head>
+        <title>Foo</title>
+        <link rel="canonical" href="https://testserver/ft2">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="htmx-config" content='{"metaCharacter": "-", "defaultTimeout": 0, "noSwap": [204, 304, "4xx", "5xx"]}'>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/fasthtml-js@1.0.13/fasthtml.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/surreal@main/surreal.js"></script><script src="https://cdn.jsdelivr.net/gh/gnat/css-scope-inline@main/script.js"></script>  </head>
+      <body>
+        <h1>bar</h1>
+      </body>
+    </html>
 
 Handler functions can return multiple `FT` objects as a tuple. The first
 item is treated as the `Title`, and the rest are added to the `Body`.
@@ -213,8 +207,8 @@ hxhdr = {'headers':{'hx-request':"1"}}
 print(cli.get('/ft2', **hxhdr).text)
 ```
 
-     <title>Foo</title>
-     <h1>bar</h1>
+    <title>Foo</title>
+    <h1>bar</h1>
 
 For HTMX requests (indicated by the `hx-request` header), FastHTML
 returns only the specified components without the full HTML structure.
@@ -226,7 +220,7 @@ def get(): return H1('bar')
 print(cli.get('/ft3', **hxhdr).text)
 ```
 
-     <h1>bar</h1>
+    <h1>bar</h1>
 
 When a handler function returns a single `FT` object for an HTMX
 request, it’s rendered as a single HTML partial.
@@ -238,15 +232,15 @@ def get(): return Html(Head(Title('hi')), Body(P('there')))
 print(cli.get('/ft4').text)
 ```
 
-     <!doctype html>
-     <html>
-       <head>
-         <title>hi</title>
-       </head>
-       <body>
-         <p>there</p>
-       </body>
-     </html>
+    <!doctype html>
+    <html>
+      <head>
+        <title>hi</title>
+      </head>
+      <body>
+        <p>there</p>
+      </body>
+    </html>
 
 Handler functions can return a complete `Html` structure, including
 `Head` and `Body` components. When a full HTML structure is returned,
@@ -294,10 +288,10 @@ def autolink(): return Html(Div('Text.', link=uri('gday', nm='Alexis')))
 print(cli.get('/autolink').text)
 ```
 
-     <!doctype html>
-     <html>
-       <div href="/user/Alexis">Text.</div>
-     </html>
+    <!doctype html>
+    <html>
+      <div href="/user/Alexis">Text.</div>
+    </html>
 
 The `uri` function is used to generate URLs for named routes. It takes
 the route name as its first argument, followed by any path or query
@@ -372,8 +366,10 @@ r.text
 
     <Response [200 OK]>
 
-    /Users/iflath/git/AnswerDotAI/fasthtml/build/__editable__.python_fasthtml-0.12.1-py3-none-any/fasthtml/core.py:188: UserWarning: `nope has no type annotation and is not a recognised special name, so is ignored.
-      if arg!='resp': warn(f"`{arg} has no type annotation and is not a recognised special name, so is ignored.")
+    /Users/jhoward/aai-ws/fasthtml/fasthtml/core.py:815: UserWarning: `nope` has no type annotation and is not a recognised special name, so is ignored.
+      for n,p in sig.parameters.items(): (msg:=_check_anno(n,p.annotation)) and warn(msg)
+    /Users/jhoward/aai-ws/fasthtml/fasthtml/core.py:281: UserWarning: `nope` has no type annotation and is not a recognised special name, so is ignored.
+      if (msg := _check_anno(arg, anno)): return warn(msg)
 
     ''
 
@@ -400,9 +396,9 @@ def get(idx:int): return Body(H4(f'Next is {idx+1}.'))
 print(cli.get('/html/1', **hxhdr).text)
 ```
 
-     <body>
-       <h4>Next is 2.</h4>
-     </body>
+    <body>
+      <h4>Next is 2.</h4>
+    </body>
 
 Path parameters can be type-annotated, and FastHTML will automatically
 convert them to the specified type if possible. In this example, `idx`
@@ -618,7 +614,7 @@ print(r.headers)
 ```
 
     foo
-    Headers({'mykey': 'myval', 'content-length': '3', 'content-type': 'text/html; charset=utf-8'})
+    Headers({'vary': 'HX-Request, HX-History-Restore-Request', 'mykey': 'myval', 'content-length': '3', 'content-type': 'text/html; charset=utf-8'})
 
 Handler functions can access the `FastHTML` application instance using a
 parameter annotated with `FastHTML`. This allows handlers to access
@@ -647,7 +643,7 @@ r = cli.get('/app3')
 print(r.headers)
 ```
 
-    Headers({'hx-location': 'http://example.org', 'content-length': '0', 'content-type': 'text/html; charset=utf-8'})
+    Headers({'vary': 'HX-Request, HX-History-Restore-Request', 'hx-location': 'http://example.org', 'content-length': '750', 'content-type': 'text/html; charset=utf-8'})
 
 Handler functions can return `HtmxResponseHeaders` objects to set
 HTMX-specific response headers. This is useful for HTMX-specific
@@ -706,27 +702,21 @@ def meta():
 print(cli.post('/meta').text)
 ```
 
-     <!doctype html>
-     <html>
-       <head>
-         <title>hi</title>
-         <meta property="image">
-         <meta property="site_name">
-         <meta charset="utf-8">
-         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/fasthtml-js@1.0.12/fasthtml.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/surreal@main/surreal.js"></script><script src="https://cdn.jsdelivr.net/gh/gnat/css-scope-inline@main/script.js"></script><script>
-        function sendmsg() {
-            window.parent.postMessage({height: document.documentElement.offsetHeight}, '*');
-        }
-        window.onload = function() {
-            sendmsg();
-            document.body.addEventListener('htmx:afterSettle',    sendmsg);
-            document.body.addEventListener('htmx:wsAfterMessage', sendmsg);
-        };</script>   </head>
-       <body>
-         <h1>hi</h1>
-       </body>
-     </html>
+    <!doctype html>
+    <html>
+      <head>
+        <title>hi</title>
+        <meta property="image">
+        <meta property="site_name">
+        <link rel="canonical" href="https://testserver/meta">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="htmx-config" content='{"metaCharacter": "-", "defaultTimeout": 0, "noSwap": [204, 304, "4xx", "5xx"]}'>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/fasthtml-js@1.0.13/fasthtml.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/surreal@main/surreal.js"></script><script src="https://cdn.jsdelivr.net/gh/gnat/css-scope-inline@main/script.js"></script>  </head>
+      <body>
+        <h1>hi</h1>
+      </body>
+    </html>
 
 FastHTML automatically identifies elements typically placed in the
 `<head>` (like `Title` and `Meta`) and positions them accordingly, while
@@ -972,9 +962,9 @@ s = json.dumps({"b": "Lorem", "a": 15})
 print(cli.post('/b', headers={"Content-Type": "application/json", 'hx-request':"1"}, data=s).text)
 ```
 
-     <title>It worked!</title>
-    <main class="container">   <h1>It worked!</h1>
-       <p>15, Lorem</p>
+    <title>It worked!</title>
+    <main class="container">  <h1>It worked!</h1>
+      <p>15, Lorem</p>
     </main>
 
 Handler functions can accept JSON data as input, which is automatically
@@ -1005,7 +995,19 @@ time.sleep(0.01)
 cli.get('/getcookie').text
 ```
 
-    'Cookie was set at time 16:19:27.811570'
+    <!doctype html>
+    <html>
+      <head>
+        <title>FastHTML page</title>
+        <link rel="canonical" href="https://testserver/setcookie">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="htmx-config" content='{"metaCharacter": "-", "defaultTimeout": 0, "noSwap": [204, 304, "4xx", "5xx"]}'>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/fasthtml-js@1.0.13/fasthtml.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/surreal@main/surreal.js"></script><script src="https://cdn.jsdelivr.net/gh/gnat/css-scope-inline@main/script.js"></script>  </head>
+      <body></body>
+    </html>
+
+    'Cookie was set at time 10:21:37.433419'
 
 Handler functions can set and retrieve cookies. In this example:
 
@@ -1022,7 +1024,7 @@ cookie, and parses it back to a date object when retrieving it.
 cookie('now', datetime.now())
 ```
 
-    HttpHeader(k='set-cookie', v='now="2025-01-30 16:19:29.997374"; Path=/; SameSite=lax')
+    HttpHeader(k='set-cookie', v='now="2026-11-27 10:21:37.446350"; Path=/; SameSite=lax')
 
 The `cookie()` function returns an `HttpHeader` object with the
 ‘set-cookie’ key. You can return it in a tuple along with `FT` elements,
@@ -1050,9 +1052,9 @@ time.sleep(0.01)
 cli.get('/getsess').text
 ```
 
-    Set to 2025-01-30 16:19:31.078650
+    Set to 2026-11-27 10:21:37.447794
 
-    'Session time: 2025-01-30 16:19:31.078650'
+    'Session time: 2026-11-27 10:21:37.447794'
 
 Sessions store and retrieve data across requests. To use sessions, you
 should to initialize the FastHTML application with a `secret_key`. This
@@ -1148,7 +1150,7 @@ def options(list_id: str):
 print(cli.options('/form-submit/2').headers)
 ```
 
-    Headers({'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST', 'access-control-allow-headers': '*', 'content-length': '0', 'set-cookie': 'session_=eyJhdXRoIjogIjIwMjUtMDEtMzAgMTY6MTk6MzEuMDc4NjUwIn0=.Z5vtZA.1ooY2RCWopWAbLYDy6660g_LlHI; path=/; Max-Age=31536000; httponly; samesite=lax'})
+    Headers({'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST', 'access-control-allow-headers': '*', 'content-length': '0'})
 
 FastHTML handlers can handle OPTIONS requests and set custom headers. In
 this example:
@@ -1172,25 +1174,19 @@ r = cli.get('/')
 print(r.text)
 ```
 
-     <!doctype html>
-     <html>
-       <head>
-         <title>FastHTML page</title>
-         <meta charset="utf-8">
-         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/fasthtml-js@1.0.12/fasthtml.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/surreal@main/surreal.js"></script><script src="https://cdn.jsdelivr.net/gh/gnat/css-scope-inline@main/script.js"></script><script>
-        function sendmsg() {
-            window.parent.postMessage({height: document.documentElement.offsetHeight}, '*');
-        }
-        window.onload = function() {
-            sendmsg();
-            document.body.addEventListener('htmx:afterSettle',    sendmsg);
-            document.body.addEventListener('htmx:wsAfterMessage', sendmsg);
-        };</script>   </head>
-       <body>
-         <div>nope</div>
-       </body>
-     </html>
+    <!doctype html>
+    <html>
+      <head>
+        <title>FastHTML page</title>
+        <link rel="canonical" href="https://testserver/">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="htmx-config" content='{"metaCharacter": "-", "defaultTimeout": 0, "noSwap": [204, 304, "4xx", "5xx"]}'>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/fasthtml-js@1.0.13/fasthtml.js"></script><script src="https://cdn.jsdelivr.net/gh/answerdotai/surreal@main/surreal.js"></script><script src="https://cdn.jsdelivr.net/gh/gnat/css-scope-inline@main/script.js"></script>  </head>
+      <body>
+        <div>nope</div>
+      </body>
+    </html>
 
 FastHTML allows you to define custom exception handlers – in this case,
 a custom 404 (Not Found) handler function `_not_found`, which returns a

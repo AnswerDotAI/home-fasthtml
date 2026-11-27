@@ -212,6 +212,87 @@ ft_hx('a', hx_target=c)
 <a hx-target="#someid"></a>
 ```
 
+`Partial` wraps content with an HTMX4 target and optional swap mode.
+Responses containing only partials leave the ordinary request target
+unchanged. Empty `innerHTML` partials clear their targets. A `delete`
+partial removes its target.
+
+------------------------------------------------------------------------
+
+### Partial
+
+``` python
+def Partial(
+    target, *c, swap:NoneType=None, target_id:NoneType=None, hx_vals:NoneType=None, id:NoneType=None,
+    cls:NoneType=None, title:NoneType=None, style:NoneType=None, accesskey:NoneType=None,
+    contenteditable:NoneType=None, dir:NoneType=None, draggable:NoneType=None, enterkeyhint:NoneType=None,
+    hidden:NoneType=None, inert:NoneType=None, inputmode:NoneType=None, lang:NoneType=None, popover:NoneType=None,
+    spellcheck:NoneType=None, tabindex:NoneType=None, translate:NoneType=None, hx_get:NoneType=None,
+    hx_post:NoneType=None, hx_put:NoneType=None, hx_delete:NoneType=None, hx_patch:NoneType=None,
+    hx_trigger:NoneType=None, hx_swap_oob:NoneType=None, hx_include:NoneType=None, hx_select:NoneType=None,
+    hx_select_oob:NoneType=None, hx_indicator:NoneType=None, hx_push_url:NoneType=None, hx_confirm:NoneType=None,
+    hx_disable:NoneType=None, hx_replace_url:NoneType=None, hx_disabled_elt:NoneType=None, hx_ext:NoneType=None,
+    hx_headers:NoneType=None, hx_history:NoneType=None, hx_history_elt:NoneType=None, hx_inherit:NoneType=None,
+    hx_params:NoneType=None, hx_preserve:NoneType=None, hx_prompt:NoneType=None, hx_request:NoneType=None,
+    hx_sync:NoneType=None, hx_validate:NoneType=None, hx_action:NoneType=None, hx_method:NoneType=None,
+    hx_config:NoneType=None, hx_ignore:NoneType=None, hx_on_blur:NoneType=None, hx_on_change:NoneType=None,
+    hx_on_contextmenu:NoneType=None, hx_on_focus:NoneType=None, hx_on_input:NoneType=None,
+    hx_on_invalid:NoneType=None, hx_on_reset:NoneType=None, hx_on_select:NoneType=None, hx_on_submit:NoneType=None,
+    hx_on_keydown:NoneType=None, hx_on_keypress:NoneType=None, hx_on_keyup:NoneType=None, hx_on_click:NoneType=None,
+    hx_on_dblclick:NoneType=None, hx_on_mousedown:NoneType=None, hx_on_mouseenter:NoneType=None,
+    hx_on_mouseleave:NoneType=None, hx_on_mousemove:NoneType=None, hx_on_mouseout:NoneType=None,
+    hx_on_mouseover:NoneType=None, hx_on_mouseup:NoneType=None, hx_on_wheel:NoneType=None,
+    hx_on__abort:NoneType=None, hx_on__after_on_load:NoneType=None, hx_on__after_process_node:NoneType=None,
+    hx_on__after_request:NoneType=None, hx_on__after_settle:NoneType=None, hx_on__after_swap:NoneType=None,
+    hx_on__before_cleanup_element:NoneType=None, hx_on__before_on_load:NoneType=None,
+    hx_on__before_process_node:NoneType=None, hx_on__before_request:NoneType=None, hx_on__before_swap:NoneType=None,
+    hx_on__before_send:NoneType=None, hx_on__before_transition:NoneType=None, hx_on__config_request:NoneType=None,
+    hx_on__confirm:NoneType=None, hx_on__history_cache_error:NoneType=None, hx_on__history_cache_miss:NoneType=None,
+    hx_on__history_cache_miss_error:NoneType=None, hx_on__history_cache_miss_load:NoneType=None,
+    hx_on__history_restore:NoneType=None, hx_on__before_history_save:NoneType=None, hx_on__load:NoneType=None,
+    hx_on__no_sse_source_error:NoneType=None, hx_on__on_load_error:NoneType=None,
+    hx_on__oob_after_swap:NoneType=None, hx_on__oob_before_swap:NoneType=None,
+    hx_on__oob_error_no_target:NoneType=None, hx_on__prompt:NoneType=None, hx_on__pushed_into_history:NoneType=None,
+    hx_on__replaced_in_history:NoneType=None, hx_on__response_error:NoneType=None, hx_on__send_abort:NoneType=None,
+    hx_on__send_error:NoneType=None, hx_on__sse_error:NoneType=None, hx_on__sse_open:NoneType=None,
+    hx_on__swap_error:NoneType=None, hx_on__target_error:NoneType=None, hx_on__timeout:NoneType=None,
+    hx_on__validation_validate:NoneType=None, hx_on__validation_failed:NoneType=None,
+    hx_on__validation_halted:NoneType=None, hx_on__xhr_abort:NoneType=None, hx_on__xhr_loadend:NoneType=None,
+    hx_on__xhr_loadstart:NoneType=None, hx_on__xhr_progress:NoneType=None, hx_on__after_init:NoneType=None,
+    hx_on__before_cleanup:NoneType=None, hx_on__before_history_update:NoneType=None,
+    hx_on__before_init:NoneType=None, hx_on__before_process:NoneType=None,
+    hx_on__before_history_restore:NoneType=None, hx_on__after_history_push:NoneType=None,
+    hx_on__after_history_replace:NoneType=None, hx_on__error:NoneType=None, **kwargs
+)->fastcore.xml.FT:
+```
+
+*Wrap content in an HTMX4 partial update.*
+
+``` python
+Partial('#status', P('Saved'), swap='innerHTML')
+```
+
+``` html
+<hx-partial hx-swap="innerHTML" hx-target="#status">  <p>Saved</p>
+</hx-partial>
+```
+
+``` python
+Partial('#status', swap='innerHTML')
+```
+
+``` html
+<hx-partial hx-swap="innerHTML" hx-target="#status"></hx-partial>
+```
+
+``` python
+Partial('#obsolete', swap='delete')
+```
+
+``` html
+<hx-partial hx-swap="delete" hx-target="#obsolete"></hx-partial>
+```
+
 For tags that have a `name` attribute, it will be set to the value of
 `id` if not provided explicitly:
 
@@ -539,7 +620,6 @@ def sse_message(
 print(sse_message(Div(P('hi'), P('there'))))
 ```
 
-    event: message
     data: <div>
     data:   <p>hi</p>
     data:   <p>there</p>

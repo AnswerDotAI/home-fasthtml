@@ -899,29 +899,28 @@ sitemap_xml(app, [
 
 ``` python
 def upload_pb_attrs(
-    id:str='uploadprog'
+    id:str='uploadprog', htmx4:bool=True
 ):
 ```
 
-*Form `hx_on` progress attr that reveals and updates a hidden
-`upload_pb` of matching `id`*
+*Form attrs for an upload progress bar (htmx2) or request indicator
+(htmx4)*
 
 File uploads can take a while for large files, so it’s nice to show
-users a progress bar. With a progress bar like
-`Progress(id='uploadprog', value='0', max='100', cls='hidden')`,
-`upload_pb_attrs` returns an htmx event handler that reveals and updates
-it.
+users a progress indicator. With htmx 4 (default), use
+`upload_pb_attrs()` and
+`Progress(id='uploadprog', cls='htmx-indicator')` without a `value` or
+`hidden` class. Fetch does not report upload byte progress, so the bar
+stays indeterminate during the request and htmx hides it on completion,
+including errors and cancellation.
 
-Add both to a form, along with htmx’s multipart encoding:
+For legacy `fast_app(htmx4=False)`, use `upload_pb_attrs(htmx4=False)`
+with `Progress(id='uploadprog', value='0', max='100', cls='hidden')` and
+`hx_encoding='multipart/form-data'`. htmx 2 emits `htmx:xhr:progress`
+events carrying `loaded` and `total` byte counts to update the bar’s
+value.
 
 ``` python
-Form(Input(type='file', name='f'),
-    Progress(id='uploadprog', value='0', max='100', cls='hidden'),
-    Button('Upload'),
-    hx_post='/upload', hx_encoding='multipart/form-data', **upload_pb_attrs())
+Form(Input(type='file', name='f'), Progress(id='uploadprog', cls='htmx-indicator'), Button('Upload'),
+     hx_post='/upload', **upload_pb_attrs())
 ```
-
-As the browser uploads, htmx fires `htmx:xhr:progress` events carrying
-`loaded` and `total` byte counts. The handler waits for the first event
-that reports a `total`, then removes the `hidden` class and sets the
-bar’s value to the percentage uploaded.

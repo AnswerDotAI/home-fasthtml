@@ -1296,69 +1296,58 @@ Tip
 <span id="annotated-cell-41-2"><a href="#annotated-cell-41-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> asyncio <span class="im">import</span> sleep</span>
 <span id="annotated-cell-41-3"><a href="#annotated-cell-41-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fasthtml.common <span class="im">import</span> <span class="op">*</span></span>
 <span id="annotated-cell-41-4"><a href="#annotated-cell-41-4" aria-hidden="true" tabindex="-1"></a></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-41-5" class="code-annotation-target"><a href="#annotated-cell-41-5" aria-hidden="true" tabindex="-1"></a>hdrs<span class="op">=</span>(Script(src<span class="op">=</span><span class="st">"https://unpkg.com/htmx-ext-sse@2.2.1/sse.js"</span>),)</span>
-<span id="annotated-cell-41-6"><a href="#annotated-cell-41-6" aria-hidden="true" tabindex="-1"></a>app,rt <span class="op">=</span> fast_app(hdrs<span class="op">=</span>hdrs)</span>
-<span id="annotated-cell-41-7"><a href="#annotated-cell-41-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="annotated-cell-41-8"><a href="#annotated-cell-41-8" aria-hidden="true" tabindex="-1"></a><span class="at">@rt</span></span>
-<span id="annotated-cell-41-9"><a href="#annotated-cell-41-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> index():</span>
-<span id="annotated-cell-41-10"><a href="#annotated-cell-41-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Titled(<span class="st">"SSE Random Number Generator"</span>,</span>
-<span id="annotated-cell-41-11"><a href="#annotated-cell-41-11" aria-hidden="true" tabindex="-1"></a>        P(<span class="st">"Generate pairs of random numbers, as the list grows scroll downwards."</span>),</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-41-12" class="code-annotation-target"><a href="#annotated-cell-41-12" aria-hidden="true" tabindex="-1"></a>        Div(hx_ext<span class="op">=</span><span class="st">"sse"</span>,</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-41-13" class="code-annotation-target"><a href="#annotated-cell-41-13" aria-hidden="true" tabindex="-1"></a>            sse_connect<span class="op">=</span><span class="st">"/number-stream"</span>,</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-41-14" class="code-annotation-target"><a href="#annotated-cell-41-14" aria-hidden="true" tabindex="-1"></a>            hx_swap<span class="op">=</span><span class="st">"beforeend show:bottom"</span>,</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-41-15" class="code-annotation-target"><a href="#annotated-cell-41-15" aria-hidden="true" tabindex="-1"></a>            sse_swap<span class="op">=</span><span class="st">"message"</span>))</span>
-<span id="annotated-cell-41-16"><a href="#annotated-cell-41-16" aria-hidden="true" tabindex="-1"></a></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-41-17" class="code-annotation-target"><a href="#annotated-cell-41-17" aria-hidden="true" tabindex="-1"></a>shutdown_event <span class="op">=</span> signal_shutdown()</span>
-<span id="annotated-cell-41-18"><a href="#annotated-cell-41-18" aria-hidden="true" tabindex="-1"></a></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-41-19" class="code-annotation-target"><a href="#annotated-cell-41-19" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> number_generator():</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-41-20" class="code-annotation-target"><a href="#annotated-cell-41-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="kw">not</span> shutdown_event.is_set():</span>
-<span id="annotated-cell-41-21"><a href="#annotated-cell-41-21" aria-hidden="true" tabindex="-1"></a>        data <span class="op">=</span> Article(random.randint(<span class="dv">1</span>, <span class="dv">100</span>))</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-41-22" class="code-annotation-target"><a href="#annotated-cell-41-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">yield</span> sse_message(data)</span>
-<span id="annotated-cell-41-23"><a href="#annotated-cell-41-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">await</span> sleep(<span class="dv">1</span>)</span>
-<span id="annotated-cell-41-24"><a href="#annotated-cell-41-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="annotated-cell-41-25"><a href="#annotated-cell-41-25" aria-hidden="true" tabindex="-1"></a><span class="at">@rt</span>(<span class="st">"/number-stream"</span>)</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-41-26" class="code-annotation-target"><a href="#annotated-cell-41-26" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> get(): <span class="cf">return</span> EventStream(number_generator())</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-41-5" class="code-annotation-target"><a href="#annotated-cell-41-5" aria-hidden="true" tabindex="-1"></a>app, rt <span class="op">=</span> fast_app(exts<span class="op">=</span><span class="st">'sse4'</span>)</span>
+<span id="annotated-cell-41-6"><a href="#annotated-cell-41-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-41-7"><a href="#annotated-cell-41-7" aria-hidden="true" tabindex="-1"></a><span class="at">@rt</span></span>
+<span id="annotated-cell-41-8"><a href="#annotated-cell-41-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> index():</span>
+<span id="annotated-cell-41-9"><a href="#annotated-cell-41-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Titled(<span class="st">"SSE Random Number Generator"</span>,</span>
+<span id="annotated-cell-41-10"><a href="#annotated-cell-41-10" aria-hidden="true" tabindex="-1"></a>        P(<span class="st">"Generate pairs of random numbers, as the list grows scroll downwards."</span>),</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-41-11" class="code-annotation-target"><a href="#annotated-cell-41-11" aria-hidden="true" tabindex="-1"></a>        Div(hx_sse_connect<span class="op">=</span><span class="st">"/number-stream"</span>,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-41-12" class="code-annotation-target"><a href="#annotated-cell-41-12" aria-hidden="true" tabindex="-1"></a>            hx_swap<span class="op">=</span><span class="st">"beforeend show:bottom"</span>))</span>
+<span id="annotated-cell-41-13"><a href="#annotated-cell-41-13" aria-hidden="true" tabindex="-1"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-41-14" class="code-annotation-target"><a href="#annotated-cell-41-14" aria-hidden="true" tabindex="-1"></a>shutdown_event <span class="op">=</span> signal_shutdown()</span>
+<span id="annotated-cell-41-15"><a href="#annotated-cell-41-15" aria-hidden="true" tabindex="-1"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-41-16" class="code-annotation-target"><a href="#annotated-cell-41-16" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> number_generator():</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-41-17" class="code-annotation-target"><a href="#annotated-cell-41-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="kw">not</span> shutdown_event.is_set():</span>
+<span id="annotated-cell-41-18"><a href="#annotated-cell-41-18" aria-hidden="true" tabindex="-1"></a>        data <span class="op">=</span> Article(random.randint(<span class="dv">1</span>, <span class="dv">100</span>))</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-41-19" class="code-annotation-target"><a href="#annotated-cell-41-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">yield</span> sse_message(data)</span>
+<span id="annotated-cell-41-20"><a href="#annotated-cell-41-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">await</span> sleep(<span class="dv">1</span>)</span>
+<span id="annotated-cell-41-21"><a href="#annotated-cell-41-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-41-22"><a href="#annotated-cell-41-22" aria-hidden="true" tabindex="-1"></a><span class="at">@rt</span>(<span class="st">"/number-stream"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-41" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-41-23" class="code-annotation-target"><a href="#annotated-cell-41-23" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> get(): <span class="cf">return</span> EventStream(number_generator())</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-annotation">
 <dl class="code-annotation-container-grid">
 <dt data-target-cell="annotated-cell-41" data-target-annotation="1">1</dt>
 <dd>
-<span data-code-cell="annotated-cell-41" data-code-lines="5" data-code-annotation="1">Import the HTMX SSE extension</span>
+<span data-code-cell="annotated-cell-41" data-code-lines="5" data-code-annotation="1">Load the HTMX 4 SSE extension (<code>hx-sse</code>) via <code>exts='sse4'</code></span>
 </dd>
 <dt data-target-cell="annotated-cell-41" data-target-annotation="2">2</dt>
 <dd>
-<span data-code-cell="annotated-cell-41" data-code-lines="12" data-code-annotation="2">Tell HTMX to load the SSE extension</span>
+<span data-code-cell="annotated-cell-41" data-code-lines="11" data-code-annotation="2">Connect to the <code>/number-stream</code> SSE endpoint with <code>hx_sse_connect</code></span>
 </dd>
 <dt data-target-cell="annotated-cell-41" data-target-annotation="3">3</dt>
 <dd>
-<span data-code-cell="annotated-cell-41" data-code-lines="13" data-code-annotation="3">Look at the <code>/number-stream</code> endpoint for SSE content</span>
+<span data-code-cell="annotated-cell-41" data-code-lines="12" data-code-annotation="3">When new items come in from the SSE endpoint, add them at the end of the current content within the div. If they go beyond the screen, scroll downwards</span>
 </dd>
 <dt data-target-cell="annotated-cell-41" data-target-annotation="4">4</dt>
 <dd>
-<span data-code-cell="annotated-cell-41" data-code-lines="14" data-code-annotation="4">When new items come in from the SSE endpoint, add them at the end of the current content within the div. If they go beyond the screen, scroll downwards</span>
+<span data-code-cell="annotated-cell-41" data-code-lines="14" data-code-annotation="4">Set up the shutdown event so the stream exits cleanly on server shutdown</span>
 </dd>
 <dt data-target-cell="annotated-cell-41" data-target-annotation="5">5</dt>
 <dd>
-<span data-code-cell="annotated-cell-41" data-code-lines="15" data-code-annotation="5">Specify the name of the event. FastHTML’s default event name is “message”. Only change if you have more than one call to SSE endpoints within a view</span>
+<span data-code-cell="annotated-cell-41" data-code-lines="16" data-code-annotation="5">Don’t forget to make this an <code>async</code> function!</span>
 </dd>
 <dt data-target-cell="annotated-cell-41" data-target-annotation="6">6</dt>
 <dd>
-<span data-code-cell="annotated-cell-41" data-code-lines="17" data-code-annotation="6">Set up the asyncio event loop</span>
+<span data-code-cell="annotated-cell-41" data-code-lines="17" data-code-annotation="6">Keep generating values until the server shuts down</span>
 </dd>
 <dt data-target-cell="annotated-cell-41" data-target-annotation="7">7</dt>
 <dd>
-<span data-code-cell="annotated-cell-41" data-code-lines="19" data-code-annotation="7">Don’t forget to make this an <code>async</code> function!</span>
+<span data-code-cell="annotated-cell-41" data-code-lines="19" data-code-annotation="7">Yield FT components wrapped in <code>sse_message(data)</code> (whose default omits the <code>event:</code> line so HTMX 4 swaps the HTML directly; to update multiple targets from one stream, wrap each in <code>HxPartial(..., hx_target='#...')</code>)</span>
 </dd>
 <dt data-target-cell="annotated-cell-41" data-target-annotation="8">8</dt>
 <dd>
-<span data-code-cell="annotated-cell-41" data-code-lines="20" data-code-annotation="8">Iterate through the asyncio event loop</span>
-</dd>
-<dt data-target-cell="annotated-cell-41" data-target-annotation="9">9</dt>
-<dd>
-<span data-code-cell="annotated-cell-41" data-code-lines="22" data-code-annotation="9">We yield the data. Data ideally should be comprised of FT components as that plugs nicely into HTMX in the browser</span>
-</dd>
-<dt data-target-cell="annotated-cell-41" data-target-annotation="10">10</dt>
-<dd>
-<span data-code-cell="annotated-cell-41" data-code-lines="26" data-code-annotation="10">The endpoint view needs to be an async function that returns a <code>EventStream</code></span>
+<span data-code-cell="annotated-cell-41" data-code-lines="23" data-code-annotation="8">The endpoint view needs to be an async function that returns an <code>EventStream</code></span>
 </dd>
 </dl>
 </div>
@@ -1374,28 +1363,28 @@ Tip
 <span id="annotated-cell-42-3"><a href="#annotated-cell-42-3" aria-hidden="true" tabindex="-1"></a></span>
 <a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-42-4" class="code-annotation-target"><a href="#annotated-cell-42-4" aria-hidden="true" tabindex="-1"></a>app, rt <span class="op">=</span> fast_app(exts<span class="op">=</span><span class="st">'ws'</span>)</span>
 <span id="annotated-cell-42-5"><a href="#annotated-cell-42-5" aria-hidden="true" tabindex="-1"></a></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-42-6" class="code-annotation-target"><a href="#annotated-cell-42-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mk_inp(): <span class="cf">return</span> Input(<span class="bu">id</span><span class="op">=</span><span class="st">'msg'</span>, autofocus<span class="op">=</span><span class="va">True</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-42-6" class="code-annotation-target"><a href="#annotated-cell-42-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mk_inp(<span class="op">**</span>kw): <span class="cf">return</span> Input(<span class="bu">id</span><span class="op">=</span><span class="st">'msg'</span>, autofocus<span class="op">=</span><span class="va">True</span>, <span class="op">**</span>kw)</span>
 <span id="annotated-cell-42-7"><a href="#annotated-cell-42-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="annotated-cell-42-8"><a href="#annotated-cell-42-8" aria-hidden="true" tabindex="-1"></a><span class="at">@rt</span>(<span class="st">'/'</span>)</span>
 <span id="annotated-cell-42-9"><a href="#annotated-cell-42-9" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> get(request):</span>
 <span id="annotated-cell-42-10"><a href="#annotated-cell-42-10" aria-hidden="true" tabindex="-1"></a>    cts <span class="op">=</span> Div(</span>
 <span id="annotated-cell-42-11"><a href="#annotated-cell-42-11" aria-hidden="true" tabindex="-1"></a>        Div(<span class="bu">id</span><span class="op">=</span><span class="st">'notifications'</span>),</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-42-12" class="code-annotation-target"><a href="#annotated-cell-42-12" aria-hidden="true" tabindex="-1"></a>        Form(mk_inp(), <span class="bu">id</span><span class="op">=</span><span class="st">'form'</span>, ws_send<span class="op">=</span><span class="va">True</span>),</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-42-13" class="code-annotation-target"><a href="#annotated-cell-42-13" aria-hidden="true" tabindex="-1"></a>        hx_ext<span class="op">=</span><span class="st">'ws'</span>, ws_connect<span class="op">=</span><span class="st">'/ws'</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-42-12" class="code-annotation-target"><a href="#annotated-cell-42-12" aria-hidden="true" tabindex="-1"></a>        Form(mk_inp(), <span class="bu">id</span><span class="op">=</span><span class="st">'form'</span>, hx_ws_send<span class="op">=</span><span class="va">True</span>),</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-42-13" class="code-annotation-target"><a href="#annotated-cell-42-13" aria-hidden="true" tabindex="-1"></a>        hx_ws_connect<span class="op">=</span><span class="st">'/ws'</span>)</span>
 <span id="annotated-cell-42-14"><a href="#annotated-cell-42-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Titled(<span class="st">'Websocket Test'</span>, cts)</span>
 <span id="annotated-cell-42-15"><a href="#annotated-cell-42-15" aria-hidden="true" tabindex="-1"></a></span>
 <a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-42-16" class="code-annotation-target"><a href="#annotated-cell-42-16" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> on_connect(send):</span>
 <span id="annotated-cell-42-17"><a href="#annotated-cell-42-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">'Connected!'</span>)</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-42-18" class="code-annotation-target"><a href="#annotated-cell-42-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> send(Div(<span class="st">'Hello, you have connected'</span>, <span class="bu">id</span><span class="op">=</span><span class="st">"notifications"</span>))</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-42-18" class="code-annotation-target"><a href="#annotated-cell-42-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> send(Div(<span class="st">'Hello, you have connected'</span>, <span class="bu">id</span><span class="op">=</span><span class="st">"notifications"</span>, hx_swap_oob<span class="op">=</span><span class="st">'true'</span>))</span>
 <span id="annotated-cell-42-19"><a href="#annotated-cell-42-19" aria-hidden="true" tabindex="-1"></a></span>
 <a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-42-20" class="code-annotation-target"><a href="#annotated-cell-42-20" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> on_disconnect(ws):</span>
 <span id="annotated-cell-42-21"><a href="#annotated-cell-42-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">'Disconnected!'</span>)</span>
 <span id="annotated-cell-42-22"><a href="#annotated-cell-42-22" aria-hidden="true" tabindex="-1"></a></span>
 <a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-42-23" class="code-annotation-target"><a href="#annotated-cell-42-23" aria-hidden="true" tabindex="-1"></a><span class="at">@app.ws</span>(<span class="st">'/ws'</span>, conn<span class="op">=</span>on_connect, disconn<span class="op">=</span>on_disconnect)</span>
 <a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-42-24" class="code-annotation-target"><a href="#annotated-cell-42-24" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> ws(msg:<span class="bu">str</span>, send):</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-42-25" class="code-annotation-target"><a href="#annotated-cell-42-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> send(Div(<span class="st">'Hello '</span> <span class="op">+</span> msg, <span class="bu">id</span><span class="op">=</span><span class="st">"notifications"</span>))</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-42-25" class="code-annotation-target"><a href="#annotated-cell-42-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> send(Div(<span class="st">'Hello '</span> <span class="op">+</span> msg, <span class="bu">id</span><span class="op">=</span><span class="st">"notifications"</span>, hx_swap_oob<span class="op">=</span><span class="st">'true'</span>))</span>
 <span id="annotated-cell-42-26"><a href="#annotated-cell-42-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> sleep(<span class="dv">2</span>)</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="11" onclick="event.preventDefault();">11</a><span id="annotated-cell-42-27" class="code-annotation-target"><a href="#annotated-cell-42-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Div(<span class="st">'Goodbye '</span> <span class="op">+</span> msg, <span class="bu">id</span><span class="op">=</span><span class="st">"notifications"</span>), mk_inp()</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-42" data-target-annotation="11" onclick="event.preventDefault();">11</a><span id="annotated-cell-42-27" class="code-annotation-target"><a href="#annotated-cell-42-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Div(<span class="st">'Goodbye '</span> <span class="op">+</span> msg, <span class="bu">id</span><span class="op">=</span><span class="st">"notifications"</span>, hx_swap_oob<span class="op">=</span><span class="st">'true'</span>), mk_inp(hx_swap_oob<span class="op">=</span><span class="st">'true'</span>)</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-annotation">
 <dl class="code-annotation-container-grid">
 <dt data-target-cell="annotated-cell-42" data-target-annotation="1">1</dt>
@@ -1408,11 +1397,11 @@ Tip
 </dd>
 <dt data-target-cell="annotated-cell-42" data-target-annotation="3">3</dt>
 <dd>
-<span data-code-cell="annotated-cell-42" data-code-lines="12" data-code-annotation="3">We create the form and mark it with the <code>ws_send</code> attribute, which is documented here in the <a href="https://v1.htmx.org/extensions/web-sockets/">HTMX websocket specification</a>. This tells HTMX to send a message to the nearest websocket based on the trigger for the form element, which for forms is pressing the <code>enter</code> key, an action considered to be a form submission</span>
+<span data-code-cell="annotated-cell-42" data-code-lines="12" data-code-annotation="3">We create the form and mark it with the <code>hx_ws_send</code> attribute. This tells HTMX 4 to send a message to the nearest websocket based on the trigger for the form element, which for forms is submitting it (such as pressing the <code>enter</code> key)</span>
 </dd>
 <dt data-target-cell="annotated-cell-42" data-target-annotation="4">4</dt>
 <dd>
-<span data-code-cell="annotated-cell-42" data-code-lines="13" data-code-annotation="4">This is where the HTMX extension is loaded (<code>hx_ext='ws'</code>) and the nearest websocket is defined (<code>ws_connect='/ws'</code>)</span>
+<span data-code-cell="annotated-cell-42" data-code-lines="13" data-code-annotation="4">This defines the nearest websocket connection with <code>hx_ws_connect='/ws'</code> (in HTMX 4, <code>exts='ws'</code> auto-registers the <code>hx-ws</code> extension, so no <code>hx_ext='ws'</code> attribute is needed)</span>
 </dd>
 <dt data-target-cell="annotated-cell-42" data-target-annotation="5">5</dt>
 <dd>
@@ -1420,7 +1409,7 @@ Tip
 </dd>
 <dt data-target-cell="annotated-cell-42" data-target-annotation="6">6</dt>
 <dd>
-<span data-code-cell="annotated-cell-42" data-code-lines="18" data-code-annotation="6">Here we use the <code>send</code> function that was passed into the <code>on_connect</code> function to send a <code>Div</code> with an <code>id</code> of <code>notifications</code> that HTMX assigns to the element in the page that already has an <code>id</code> of <code>notifications</code></span>
+<span data-code-cell="annotated-cell-42" data-code-lines="18" data-code-annotation="6">Here we use the <code>send</code> function that was passed into the <code>on_connect</code> function to send a <code>Div</code> with <code>id="notifications"</code> and <code>hx_swap_oob='true'</code> so HTMX swaps it out of band into the matching element on the page</span>
 </dd>
 <dt data-target-cell="annotated-cell-42" data-target-annotation="7">7</dt>
 <dd>
@@ -1436,11 +1425,11 @@ Tip
 </dd>
 <dt data-target-cell="annotated-cell-42" data-target-annotation="10">10</dt>
 <dd>
-<span data-code-cell="annotated-cell-42" data-code-lines="25" data-code-annotation="10">The <code>send</code> function is used here to send HTML back to the page. As the HTML has an <code>id</code> of <code>notifications</code>, HTMX will overwrite what is already on the page with the same ID</span>
+<span data-code-cell="annotated-cell-42" data-code-lines="25" data-code-annotation="10">The <code>send</code> function is used here to send HTML back to the page. Because it has <code>id="notifications"</code> and <code>hx_swap_oob='true'</code>, HTMX overwrites the existing element with that ID</span>
 </dd>
 <dt data-target-cell="annotated-cell-42" data-target-annotation="11">11</dt>
 <dd>
-<span data-code-cell="annotated-cell-42" data-code-lines="27" data-code-annotation="11">The websocket function can also be used to return a value. In this case, it is a tuple of two HTML elements. HTMX will take the elements and replace them where appropriate. As both have <code>id</code> specified (<code>notifications</code> and <code>msg</code> respectively), they will replace their predecessor on the page.</span>
+<span data-code-cell="annotated-cell-42" data-code-lines="27" data-code-annotation="11">The websocket function can also return a value. In this case, it returns a tuple of two HTML elements, each with an <code>id</code> (<code>notifications</code> and <code>msg</code>) and <code>hx_swap_oob='true'</code>, so HTMX replaces both elements on the page out of band.</span>
 </dd>
 </dl>
 </div>

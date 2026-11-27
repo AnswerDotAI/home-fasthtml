@@ -21,6 +21,9 @@
 > 
 > Docs: https://www.fastht.ml/docs/api/components.html.md
 
+- `@delegates(HxPartial, keep=True, but='hx_target,hx_swap') def Partial(target, *c, **kwargs)`
+    Wrap content in an HTMX4 partial update.
+
 - `def File(fname)`
     Use the unescaped text in file `fname` directly
 
@@ -136,7 +139,7 @@
     - `def __init__(self, f, skip)`
     - `def __repr__(self)`
 
-- `def EventStream(s)`
+- `def EventStream(s, headers)`
     Create a text/event-stream response from `s`
 
 - `def signal_shutdown()`
@@ -172,21 +175,34 @@
 - `def qp(p, **kw)`
     Add parameters kw to path p
 
-- `def def_hdrs(htmx, htmx4, surreal)`
+- `def def_hdrs(htmx, htmx4, surreal, htmx_cfg)`
     Default headers for a FastHTML app
 
 - `class Lifespan`
-    Combine `on_startup`/`on_shutdown` callbacks and an optional lifespan generator into one context manager
+    Combine `on_startup`/`on_shutdown` callbacks, background startup tasks, and an optional lifespan generator into one context manager
 
-    - `def __init__(self, startup, shutdown, ls)`
+    - `def __init__(self, startup, shutdown, ls, bg)`
     - `def __call__(self, app)`
-    - `def on_event(self, event_type)`
+
+- `class BearerSessionMiddleware`
+    Accept signed session cookies through Authorization within `bearer_path`.
+
+    - `@delegates(SessionMiddleware) def __init__(self, app, secret_key, bearer_path, **kwargs)`
+    - `def __call__(self, scope, receive, send)`
 
 - `class FastHTML`
     An HTML-first Starlette app: handler params filled from the request, FT returns rendered as pages or HTMX fragments
 
-    - `def __init__(self, debug, routes, middleware, title, exception_handlers, on_startup, on_shutdown, lifespan, hdrs, ftrs, exts, before, after, surreal, htmx, htmx4, default_hdrs, sess_cls, secret_key, session_cookie, max_age, sess_path, same_site, sess_https_only, sess_domain, key_fname, body_wrap, htmlkw, nb_hdrs, canonical, max_part_size, **bodykw)`
+    - `def __init__(self, debug, routes, middleware, title, exception_handlers, on_startup, on_shutdown, lifespan, hdrs, ftrs, exts, before, after, surreal, htmx, htmx4, htmx_cfg, default_hdrs, sess_cls, secret_key, session_cookie, max_age, sess_path, same_site, sess_https_only, sess_domain, key_fname, body_wrap, htmlkw, nb_hdrs, canonical, max_part_size, **bodykw)`
+    - `def startup(self, f, bg)`
+        Register a callback `f` to run on app startup, or as a managed background task if `bg=True`
+
+    - `def shutdown(self, f)`
+        Register a callback `f` to run on app shutdown
+
     - `def on_event(self, event_type)`
+        Register a callback for `'startup'` or `'shutdown'` (Starlette-compatible API)
+
 
 - `class HostRoute`
     Route with optional host-header constraint using Starlette's {param} pattern syntax
@@ -308,7 +324,7 @@
 
 > The `fast_app` convenience wrapper
 
-- `def fast_app(db_file, render, hdrs, ftrs, tbls, before, middleware, live, debug, title, routes, exception_handlers, on_startup, on_shutdown, lifespan, default_hdrs, pico, surreal, htmx, htmx4, exts, canonical, secret_key, key_fname, session_cookie, max_age, sess_path, same_site, sess_https_only, sess_domain, htmlkw, bodykw, reload_attempts, reload_interval, static_path, body_wrap, nb_hdrs, **kwargs)`
+- `def fast_app(db_file, render, hdrs, ftrs, tbls, before, middleware, live, debug, title, routes, exception_handlers, on_startup, on_shutdown, lifespan, default_hdrs, pico, surreal, htmx, htmx4, htmx_cfg, exts, canonical, secret_key, key_fname, session_cookie, max_age, sess_path, same_site, sess_https_only, sess_domain, htmlkw, bodykw, reload_attempts, reload_interval, static_path, body_wrap, nb_hdrs, **kwargs)`
     Create a FastHTML or FastHTMLWithLiveReload app.
 
 ## fasthtml.js
@@ -513,6 +529,49 @@
 - `@delegates(ft_hx, keep=True) def Container(*args, **kwargs)`
     A PicoCSS Container, implemented as a Main with class 'container'
 
+## fasthtml.proxy
+
+> Streaming HTTP responses, bidirectional WebSocket forwarding, and prefix proxy routes
+> 
+> Register proxy handlers with Starlette's `Route` and `WebSocketRoute`, or build them with `proxy_routes`. FastHTML's normal route injection parses request bodies before calling the handler. Raw routes leave JSON, multipart and other bodies unread for forwarding. Choose the upstream URL and authenticate callers in your application.
+> 
+> `ProxyResponse` streams request and response bodies without decoding them. It reuses a per-event-loop pooled `httpx2.AsyncClient` with cookie persistence disabled so upstream `Set-Cookie` headers never leak across callers. You can pass an explicit `client`, supply filtered request headers, and override response headers through `response.headers`. `fallback` is an optional response for upstream connection failures. Connection attempts time out after 10 seconds. Transfers have no timeout.
+> 
+> `proxy_headers` removes hop-by-hop headers, connection-nominated headers, and any names in `exclude` or `set`, then appends non-None entries from `set`. Repeated end-to-end values remain separate, with lowercase names.
+> 
+> `proxy_websocket` connects upstream before accepting the caller. Upstream HTTP 4xx and 5xx refusals forward their status, body, and content type via `send_denial_response` when the server supports the WebSocket denial extension, or otherwise accept and close the caller with code 1008. It forwards the selected subprotocol and relays text and binary frames. Either peer disconnecting cancels the other forwarding task and closes the upstream connection. Supply a complete URL, including any query parameters.
+> 
+> The relay reads raw ASGI events from `receive()`. A `websocket.receive` event carries `text` or `bytes`. A `websocket.disconnect` event carries a close `code`. `receive_text()` and `receive_bytes()` extract one data field instead.
+> 
+> `proxy_routes` builds Starlette routes for a URL prefix, redirecting bare `/prefix` to `/prefix/` with status 307 (preserving query strings), safely quoting forwarded paths, and optionally adding a matching `WebSocketRoute`. Register raw routes after any application routes that should take precedence. Keep access checks and destination selection in these handlers or in `before`.
+> 
+> ```python
+> from fasthtml.common import FastHTML
+> from fasthtml.proxy import proxy_headers, proxy_routes
+> 
+> app = FastHTML()
+> app.router.routes += proxy_routes(
+>     '/upstream', 'http://127.0.0.1:8000',
+>     headers=lambda r: proxy_headers(r.headers, exclude=('authorization',), set={'x-user': r.session.get('auth')}),
+>     ws=True,
+> )
+> ```
+
+- `def proxy_headers(headers, exclude, set)`
+    Remove hop-by-hop headers before forwarding, optionally stripping and setting headers.
+
+- `class ProxyResponse`
+    Stream a request and response while keeping their transport open.
+
+    - `def __init__(self, request, url, headers, fallback, client)`
+    - `def __call__(self, scope, receive, send)`
+
+- `def proxy_websocket(websocket, url, headers)`
+    Relay text and binary frames until either peer disconnects.
+
+- `def proxy_routes(prefix, target, headers, before, methods, ws, redirect_root, fallback, client)`
+    Return Starlette `Route`s (and optional `WebSocketRoute`) proxying `prefix` to `target`.
+
 ## fasthtml.stripe_otp
 
 > Docs: https://www.fastht.ml/docs/explains/stripe.html.md
@@ -598,6 +657,26 @@
 
 - `def SvgInb(*args, **kwargs)`
     Wraps an SVG shape as required for an HTMX inband swap
+
+## fasthtml.vite
+
+> Vite+ asset headers and development server integration for FastHTML
+> 
+> Import explicitly from `fasthtml.vite` rather than `fasthtml.common`. Production apps mount a built `dist/` directory and inject hashed asset tags from `.vite/manifest.json`. Pass `build=True` to run `vp run build` on startup before loading the manifest. Development mode (`dev=True`) runs `vp dev` inside the application lifespan for hot module replacement.
+> 
+> ```python
+> from fasthtml.common import FastHTML
+> from fasthtml.vite import add_vite, vite_headers
+> 
+> app = FastHTML()
+> add_vite(app, directory='.')
+> ```
+
+- `def vite_headers(outdir, entry, base)`
+    Read a Vite manifest and return its stylesheets, entry script, and module preloads.
+
+- `def add_vite(app, entry_file, dirname, directory, dev, port, build)`
+    Configure a FastHTML app to serve Vite+ assets or own a localhost `vp dev` server.
 
 ## fasthtml.xtend
 
@@ -715,6 +794,6 @@
 - `def sitemap_xml(app, urls, loc_base)`
     Add a /sitemap.xml route to the app with list of URLs
 
-- `def upload_pb_attrs(id)`
-    Form `hx_on` progress attr that reveals and updates a hidden `upload_pb` of matching `id`
+- `def upload_pb_attrs(id, htmx4)`
+    Form attrs for an upload progress bar (htmx2) or request indicator (htmx4)
 

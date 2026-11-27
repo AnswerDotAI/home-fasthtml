@@ -979,17 +979,14 @@ import random
 from asyncio import sleep
 from fasthtml.common import *
 
-hdrs=(Script(src="https://unpkg.com/htmx-ext-sse@2.2.1/sse.js"),)
-app,rt = fast_app(hdrs=hdrs)
+app, rt = fast_app(exts='sse4')
 
 @rt
 def index():
     return Titled("SSE Random Number Generator",
         P("Generate pairs of random numbers, as the list grows scroll downwards."),
-        Div(hx_ext="sse",
-            sse_connect="/number-stream",
-            hx_swap="beforeend show:bottom",
-            sse_swap="message"))
+        Div(hx_sse_connect="/number-stream",
+            hx_swap="beforeend show:bottom"))
 
 shutdown_event = signal_shutdown()
 
@@ -1004,39 +1001,33 @@ async def get(): return EventStream(number_generator())
 ```
 
 Line 5  
-Import the HTMX SSE extension
+Load the HTMX 4 SSE extension (`hx-sse`) via `exts='sse4'`
+
+Line 11  
+Connect to the `/number-stream` SSE endpoint with `hx_sse_connect`
 
 Line 12  
-Tell HTMX to load the SSE extension
-
-Line 13  
-Look at the `/number-stream` endpoint for SSE content
-
-Line 14  
 When new items come in from the SSE endpoint, add them at the end of the
 current content within the div. If they go beyond the screen, scroll
 downwards
 
-Line 15  
-Specify the name of the event. FastHTML’s default event name is
-“message”. Only change if you have more than one call to SSE endpoints
-within a view
+Line 14  
+Set up the shutdown event so the stream exits cleanly on server shutdown
 
-Line 17  
-Set up the asyncio event loop
-
-Line 19  
+Line 16  
 Don’t forget to make this an `async` function!
 
-Line 20  
-Iterate through the asyncio event loop
+Line 17  
+Keep generating values until the server shuts down
 
-Line 22  
-We yield the data. Data ideally should be comprised of FT components as
-that plugs nicely into HTMX in the browser
+Line 19  
+Yield FT components wrapped in `sse_message(data)` (whose default omits
+the `event:` line so HTMX 4 swaps the HTML directly; to update multiple
+targets from one stream, wrap each in
+`HxPartial(..., hx_target='#...')`)
 
-Line 26  
-The endpoint view needs to be an async function that returns a
+Line 23  
+The endpoint view needs to be an async function that returns an
 `EventStream`
 
 ## Websockets
@@ -1055,28 +1046,28 @@ from asyncio import sleep
 
 app, rt = fast_app(exts='ws')
 
-def mk_inp(): return Input(id='msg', autofocus=True)
+def mk_inp(**kw): return Input(id='msg', autofocus=True, **kw)
 
 @rt('/')
 async def get(request):
     cts = Div(
         Div(id='notifications'),
-        Form(mk_inp(), id='form', ws_send=True),
-        hx_ext='ws', ws_connect='/ws')
+        Form(mk_inp(), id='form', hx_ws_send=True),
+        hx_ws_connect='/ws')
     return Titled('Websocket Test', cts)
 
 async def on_connect(send):
     print('Connected!')
-    await send(Div('Hello, you have connected', id="notifications"))
+    await send(Div('Hello, you have connected', id="notifications", hx_swap_oob='true'))
 
 async def on_disconnect(ws):
     print('Disconnected!')
 
 @app.ws('/ws', conn=on_connect, disconn=on_disconnect)
 async def ws(msg:str, send):
-    await send(Div('Hello ' + msg, id="notifications"))
+    await send(Div('Hello ' + msg, id="notifications", hx_swap_oob='true'))
     await sleep(2)
-    return Div('Goodbye ' + msg, id="notifications"), mk_inp()
+    return Div('Goodbye ' + msg, id="notifications", hx_swap_oob='true'), mk_inp(hx_swap_oob='true')
 ```
 
 Line 4  
@@ -1088,16 +1079,15 @@ As we want to use websockets to reset the form, we define the `mk_input`
 function that can be called from multiple locations
 
 Line 12  
-We create the form and mark it with the `ws_send` attribute, which is
-documented here in the [HTMX websocket
-specification](https://v1.htmx.org/extensions/web-sockets/). This tells
-HTMX to send a message to the nearest websocket based on the trigger for
-the form element, which for forms is pressing the `enter` key, an action
-considered to be a form submission
+We create the form and mark it with the `hx_ws_send` attribute. This
+tells HTMX 4 to send a message to the nearest websocket based on the
+trigger for the form element, which for forms is submitting it (such as
+pressing the `enter` key)
 
 Line 13  
-This is where the HTMX extension is loaded (`hx_ext='ws'`) and the
-nearest websocket is defined (`ws_connect='/ws'`)
+This defines the nearest websocket connection with `hx_ws_connect='/ws'`
+(in HTMX 4, `exts='ws'` auto-registers the `hx-ws` extension, so no
+`hx_ext='ws'` attribute is needed)
 
 Line 16  
 When a websocket first connects we can optionally have it call a
@@ -1106,9 +1096,9 @@ message to the browser.
 
 Line 18  
 Here we use the `send` function that was passed into the `on_connect`
-function to send a `Div` with an `id` of `notifications` that HTMX
-assigns to the element in the page that already has an `id` of
-`notifications`
+function to send a `Div` with `id="notifications"` and
+`hx_swap_oob='true'` so HTMX swaps it out of band into the matching
+element on the page
 
 Line 20  
 When a websocket disconnects we can call a function which takes no
@@ -1129,16 +1119,15 @@ user input from the browser, and a `send` function for pushing data back
 to the browser
 
 Line 25  
-The `send` function is used here to send HTML back to the page. As the
-HTML has an `id` of `notifications`, HTMX will overwrite what is already
-on the page with the same ID
+The `send` function is used here to send HTML back to the page. Because
+it has `id="notifications"` and `hx_swap_oob='true'`, HTMX overwrites
+the existing element with that ID
 
 Line 27  
-The websocket function can also be used to return a value. In this case,
-it is a tuple of two HTML elements. HTMX will take the elements and
-replace them where appropriate. As both have `id` specified
-(`notifications` and `msg` respectively), they will replace their
-predecessor on the page.
+The websocket function can also return a value. In this case, it returns
+a tuple of two HTML elements, each with an `id` (`notifications` and
+`msg`) and `hx_swap_oob='true'`, so HTMX replaces both elements on the
+page out of band.
 
 ## File Uploads
 
