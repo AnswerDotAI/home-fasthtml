@@ -33,11 +33,6 @@ Base URL: https://www.fastht.ml/docs/
 - [HTMX reference](https://raw.githubusercontent.com/bigskysoftware/htmx/master/www/content/reference.md): Attributes, CSS classes, headers, events, extensions, JS methods, config
 - [Starlette quick guide](https://gist.githubusercontent.com/jph00/e91192e9bdc1640f5421ce3c904f2efb/raw/61a2774912414029edaf1a55b506f0e283b93c46/starlette-quick.md): Useful Starlette features
 
-## API
-
-- [API List](apilist.txt): All functions and methods
-- [MonsterUI API List](https://raw.githubusercontent.com/AnswerDotAI/MonsterUI/refs/heads/main/docs/apilist.txt): MonsterUI component framework API
-
 ## Examples
 
 - [Todo app (stripped role model)](https://raw.githubusercontent.com/AnswerDotAI/fasthtml/main/examples/adv_app_strip.py): Compact idiomatic CRUD app
