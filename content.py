@@ -14,8 +14,7 @@ samples = [
 from weather import all_weather
 
 async def weather_table():
-    """Dynamically generated python content
-    directly incorporated into the HTML"""
+    """Dynamically generated python content directly incorporated into the HTML"""
     # These are actual real-time weather.gov observations
     try: results = await all_weather()
     except: return P('Weather not available')
@@ -28,8 +27,7 @@ async def weather_table():
 bgurl = "https://ucarecdn.com/35a0e8a7-fcc5-48af-8a3f-70bb96ff5c48/-/preview/750x1000/"
 cardcss = "font-family: 'Arial Black', 'Arial Bold', Gadget, sans-serif; perspective: 1500px;"
 def card_3d_demo():
-    """This is a standalone isolated Python component.
-    Behavior and styling is scoped to the component."""
+    """This is a standalone isolated Python component. Behavior and styling is scoped to the component."""
     def card_3d(text, background, amt, left_align):
         # JS and CSS can be defined inline or in a file
         scr = ScriptX('card3d.js', amt=amt)
@@ -48,8 +46,7 @@ qas = [
     ("What is FastHTML?", "FastHTML is a Python library for building web apps."),
     ("What is HTMX?", "HTMX is a JavaScript library that extends browser interaction behavior.")]
 def accordion_demo():
-    """UI components can be styled and reused.
-    UI libraries can be installed using `pip`."""
+    """UI components can be styled and reused. UI libraries can be installed using `pip`."""
     accs = [accordion(id=id, question=q, answer=a,
         question_cls="text-black s-body", answer_cls=a_cls, container_cls=c_cls)
         for id,(q,a) in enumerate(qas)]
