@@ -2,8 +2,9 @@
 set -eux
 
 pushd ../fasthtml
-nbdev-docs
+ship-docs
 popd
+rm -rf docs && mkdir docs
 cp -r ../fasthtml/_docs/* docs/
 tools/sitemap.py
 git add -A

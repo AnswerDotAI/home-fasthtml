@@ -1,0 +1,305 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vite - python-fasthtml</title>
+<style>
+.tmpl-tok { font-family: monospace; font-size: 0.85em; padding: 0.05em 0.4em; border-radius: 0.5em; border: 1px solid; white-space: nowrap; }
+.tmpl-var { background: light-dark(oklch(0.96 0.06 95), oklch(0.3 0.05 95)); border-color: light-dark(oklch(0.8 0.12 85), oklch(0.55 0.1 85)); }
+.tmpl-sect { background: light-dark(oklch(0.96 0.04 305), oklch(0.3 0.05 305)); border-color: light-dark(oklch(0.75 0.12 305), oklch(0.55 0.12 305)); }
+.tmpl-filled { background: light-dark(oklch(0.95 0.05 155 / 0.6), oklch(0.32 0.05 155 / 0.6)); border-radius: 0.2em; }
+tr.tmpl-row > td { padding: 0.1em 0.4em; border: none; }
+pre code .hl-markup-bold { font-weight: bold; }
+pre code .hl-markup-strikethrough { text-decoration: line-through; }
+pre code .hl-markup-highlight { background: light-dark(oklch(0.93 0.09 95 / 0.7), oklch(0.45 0.08 95 / 0.45)); }
+details > summary { cursor: pointer; font-weight: 600; }
+[data-panel] { margin-block: 1em; padding: 0.75em 1em; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 0.4em; }
+[data-panel] > header, [data-panel] > summary { font-weight: 600; }
+[data-callout] { border-inline-start: 0.3em solid var(--callout-color, #3979c3); }
+[data-callout="tip"] { --callout-color: #28864a; }
+[data-callout="important"] { --callout-color: #8653b8; }
+[data-callout="warning"] { --callout-color: #a87800; }
+[data-callout="caution"] { --callout-color: #c44040; }
+@media (prefers-color-scheme: light) {
+pre code .hl-attribute { color: #795e26; }
+pre code .hl-attribute-builtin { color: #16825d; }
+pre code .hl-boolean { color: #0000ff; }
+pre code .hl-character { color: #c72e0f; }
+pre code .hl-character-special { color: #343434; }
+pre code .hl-comment { color: #008000; }
+pre code .hl-comment-documentation { color: #008000; }
+pre code .hl-comment-error { color: #ff0000; font-weight: bold; }
+pre code .hl-comment-hint { color: #008000; }
+pre code .hl-comment-note { color: #16825d; font-weight: bold; }
+pre code .hl-comment-todo { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-comment-warning { color: #800000; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #0000ff; }
+pre code .hl-constant-macro { color: #16825d; }
+pre code .hl-constructor { color: #0000ff; }
+pre code .hl-constructor-python { color: #16825d; }
+pre code .hl-diff-delta { background-color: #ffcccc; }
+pre code .hl-diff-minus { background-color: #ffa3a3; }
+pre code .hl-diff-plus { background-color: #ebf1dd; }
+pre code .hl-error { color: #ff0000; }
+pre code .hl-function { color: #795e26; }
+pre code .hl-function-builtin { color: #795e26; }
+pre code .hl-function-call { color: #795e26; }
+pre code .hl-function-macro { color: #795e26; }
+pre code .hl-function-method { color: #795e26; }
+pre code .hl-function-method-call { color: #795e26; }
+pre code .hl-highlighted { background-color: #e5e5e5; }
+pre code .hl-keyword { color: #0000ff; }
+pre code .hl-keyword-conditional { color: #af00db; }
+pre code .hl-keyword-conditional-ternary { color: #af00db; }
+pre code .hl-keyword-coroutine { color: #0000ff; }
+pre code .hl-keyword-debug { color: #0000ff; }
+pre code .hl-keyword-directive { color: #0000ff; }
+pre code .hl-keyword-directive-define { color: #0000ff; }
+pre code .hl-keyword-exception { color: #af00db; }
+pre code .hl-keyword-export { color: #0000ff; }
+pre code .hl-keyword-function { color: #0000ff; }
+pre code .hl-keyword-import { color: #af00db; }
+pre code .hl-keyword-modifier { color: #0000ff; }
+pre code .hl-keyword-operator { color: #0000ff; }
+pre code .hl-keyword-repeat { color: #af00db; }
+pre code .hl-keyword-return { color: #af00db; }
+pre code .hl-keyword-type { color: #0000ff; }
+pre code .hl-label { color: #0451a5; }
+pre code .hl-markup { color: #800000; }
+pre code .hl-markup-environment { color: #800000; }
+pre code .hl-markup-environment-name { color: #800000; }
+pre code .hl-markup-heading { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #c72e0f; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #795e26; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #008000; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-5-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #af00db; font-weight: bold; }
+pre code .hl-markup-italic { color: #343434; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #0451a5; }
+pre code .hl-markup-link-url { color: #343434; }
+pre code .hl-markup-list { color: #800000; }
+pre code .hl-markup-list-checked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-math { color: #800000; }
+pre code .hl-markup-quote { color: #800000; }
+pre code .hl-markup-raw { color: #343434; }
+pre code .hl-markup-raw-block { color: #343434; }
+pre code .hl-markup-raw-markdown { color: #c72e0f; }
+pre code .hl-markup-raw-markdown_inline { color: #c72e0f; }
+pre code .hl-markup-strikethrough { color: #343434; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #000080; font-weight: bold; }
+pre code .hl-markup-underline { color: #800000; text-decoration: underline; }
+pre code .hl-module { color: #16825d; }
+pre code .hl-module-builtin { color: #800000; }
+pre code .hl-namespace { color: #16825d; }
+pre code .hl-number { color: #098658; }
+pre code .hl-number-float { color: #098658; }
+pre code .hl-operator { color: #343434; }
+pre code .hl-property { color: #0451a5; }
+pre code .hl-punctuation-bracket { color: #343434; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #af00db; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #800000; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #c72e0f; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #008000; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #000080; }
+pre code .hl-punctuation-delimiter { color: #343434; }
+pre code .hl-punctuation-special { color: #343434; }
+pre code .hl-string { color: #c72e0f; }
+pre code .hl-string-documentation { color: #c72e0f; }
+pre code .hl-string-escape { color: #343434; }
+pre code .hl-string-regexp { color: #c72e0f; }
+pre code .hl-string-special { color: #343434; }
+pre code .hl-string-special-path { color: #343434; }
+pre code .hl-string-special-symbol { color: #343434; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #0000ff; }
+pre code .hl-tag-attribute { color: #0451a5; }
+pre code .hl-tag-builtin { color: #0000ff; }
+pre code .hl-tag-delimiter { color: #000000; }
+pre code .hl-type { color: #16825d; }
+pre code .hl-type-builtin { color: #0000ff; }
+pre code .hl-type-builtin-tsx { color: #16825d; }
+pre code .hl-type-builtin-typescript { color: #16825d; }
+pre code .hl-type-definition { color: #16825d; }
+pre code .hl-variable { color: #0451a5; }
+pre code .hl-variable-builtin { color: #0000ff; }
+pre code .hl-variable-member { color: #0451a5; }
+pre code .hl-variable-parameter { color: #0451a5; }
+pre code .hl-variable-parameter-builtin { color: #800000; }
+}
+@media (prefers-color-scheme: dark) {
+pre code .hl-attribute { color: #dcdcaa; }
+pre code .hl-attribute-builtin { color: #4ec9b0; }
+pre code .hl-boolean { color: #569cd6; }
+pre code .hl-character { color: #ce9178; }
+pre code .hl-character-special { color: #d4d4d4; }
+pre code .hl-comment { color: #6a9955; }
+pre code .hl-comment-documentation { color: #6a9955; }
+pre code .hl-comment-error { color: #f44747; font-weight: bold; }
+pre code .hl-comment-hint { color: #6a9955; }
+pre code .hl-comment-note { color: #4ec9b0; font-weight: bold; }
+pre code .hl-comment-todo { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-comment-warning { color: #d7ba7d; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #569cd6; }
+pre code .hl-constant-macro { color: #4ec9b0; }
+pre code .hl-constructor { color: #569cd6; }
+pre code .hl-constructor-python { color: #4ec9b0; }
+pre code .hl-diff-delta { background-color: #4b1818; }
+pre code .hl-diff-minus { background-color: #6f1313; }
+pre code .hl-diff-plus { background-color: #4b5632; }
+pre code .hl-error { color: #f44747; }
+pre code .hl-function { color: #dcdcaa; }
+pre code .hl-function-builtin { color: #dcdcaa; }
+pre code .hl-function-call { color: #dcdcaa; }
+pre code .hl-function-macro { color: #dcdcaa; }
+pre code .hl-function-method { color: #dcdcaa; }
+pre code .hl-function-method-call { color: #dcdcaa; }
+pre code .hl-highlighted { background-color: #222222; }
+pre code .hl-keyword { color: #569cd6; }
+pre code .hl-keyword-conditional { color: #c586c0; }
+pre code .hl-keyword-conditional-ternary { color: #c586c0; }
+pre code .hl-keyword-coroutine { color: #569cd6; }
+pre code .hl-keyword-debug { color: #569cd6; }
+pre code .hl-keyword-directive { color: #569cd6; }
+pre code .hl-keyword-directive-define { color: #569cd6; }
+pre code .hl-keyword-exception { color: #c586c0; }
+pre code .hl-keyword-export { color: #569cd6; }
+pre code .hl-keyword-function { color: #569cd6; }
+pre code .hl-keyword-import { color: #c586c0; }
+pre code .hl-keyword-modifier { color: #569cd6; }
+pre code .hl-keyword-operator { color: #569cd6; }
+pre code .hl-keyword-repeat { color: #c586c0; }
+pre code .hl-keyword-return { color: #c586c0; }
+pre code .hl-keyword-type { color: #569cd6; }
+pre code .hl-label { color: #9cdcfe; }
+pre code .hl-markup { color: #d7ba7d; }
+pre code .hl-markup-environment { color: #d7ba7d; }
+pre code .hl-markup-environment-name { color: #d7ba7d; }
+pre code .hl-markup-heading { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #ce9178; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #dcdcaa; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #6a9955; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #c586c0; font-weight: bold; }
+pre code .hl-markup-italic { color: #d4d4d4; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #9cdcfe; }
+pre code .hl-markup-link-url { color: #d4d4d4; }
+pre code .hl-markup-list { color: #d7ba7d; }
+pre code .hl-markup-list-checked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-math { color: #d7ba7d; }
+pre code .hl-markup-quote { color: #d7ba7d; }
+pre code .hl-markup-raw { color: #d4d4d4; }
+pre code .hl-markup-raw-block { color: #d4d4d4; }
+pre code .hl-markup-raw-markdown { color: #ce9178; }
+pre code .hl-markup-raw-markdown_inline { color: #ce9178; }
+pre code .hl-markup-strikethrough { color: #d4d4d4; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-underline { color: #d7ba7d; text-decoration: underline; }
+pre code .hl-module { color: #4ec9b0; }
+pre code .hl-module-builtin { color: #d7ba7d; }
+pre code .hl-namespace { color: #4ec9b0; }
+pre code .hl-number { color: #b5cea8; }
+pre code .hl-number-float { color: #b5cea8; }
+pre code .hl-operator { color: #d4d4d4; }
+pre code .hl-property { color: #9cdcfe; }
+pre code .hl-punctuation-bracket { color: #d4d4d4; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #c586c0; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #d7ba7d; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #ce9178; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #6a9955; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #646695; }
+pre code .hl-punctuation-delimiter { color: #d4d4d4; }
+pre code .hl-punctuation-special { color: #d4d4d4; }
+pre code .hl-string { color: #ce9178; }
+pre code .hl-string-documentation { color: #ce9178; }
+pre code .hl-string-escape { color: #d4d4d4; }
+pre code .hl-string-regexp { color: #ce9178; }
+pre code .hl-string-special { color: #d4d4d4; }
+pre code .hl-string-special-path { color: #d4d4d4; }
+pre code .hl-string-special-symbol { color: #d4d4d4; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #569cd6; }
+pre code .hl-tag-attribute { color: #9cdcfe; }
+pre code .hl-tag-builtin { color: #569cd6; }
+pre code .hl-tag-delimiter { color: #808080; }
+pre code .hl-type { color: #4ec9b0; }
+pre code .hl-type-builtin { color: #569cd6; }
+pre code .hl-type-builtin-tsx { color: #4ec9b0; }
+pre code .hl-type-builtin-typescript { color: #4ec9b0; }
+pre code .hl-type-definition { color: #4ec9b0; }
+pre code .hl-variable { color: #9cdcfe; }
+pre code .hl-variable-builtin { color: #569cd6; }
+pre code .hl-variable-member { color: #9cdcfe; }
+pre code .hl-variable-parameter { color: #9cdcfe; }
+pre code .hl-variable-parameter-builtin { color: #d7ba7d; }
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script type="module">import katex from "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.mjs";
+(o => { for (const el of o.querySelectorAll('span.math:not([data-mathed]), div.math:not([data-mathed])')) { el.dataset.mathed = 1; katex.render(el.textContent, el, {displayMode: el.classList.contains('display'), throwOnError: false}); } })(document);</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@answerdotai/answerui@0/answerui/assets/styles.css"><link rel="stylesheet" href="../_fastship/fastship.css"><link rel="stylesheet" href="../pagefind/pagefind-component-ui.css"><link rel="stylesheet" href="../styles.css"><link rel="icon" href="../favicon.ico"><script type="module">
+const scriptUrl = new URL("../pagefind/pagefind-component-ui.js", document.baseURI);
+const bundleUrl = new URL(".", scriptUrl).href;
+const config = document.createElement("pagefind-config");
+config.setAttribute("bundle-path", bundleUrl);
+document.body.prepend(config);
+await import(scriptUrl.href);
+</script><script defer src="../_fastship/fastship.js"></script><meta name="description" content="Vite+ asset headers and development server integration for FastHTML"><meta property="og:title" content="Vite - python-fasthtml"><meta property="og:description" content="Vite+ asset headers and development server integration for FastHTML"><meta property="og:site_name" content="python-fasthtml"><meta name="twitter:title" content="Vite - python-fasthtml"><meta name="twitter:description" content="Vite+ asset headers and development server integration for FastHTML"><meta name="twitter:image" content="https://www.fastht.ml/docs/og-image.png"><meta name="twitter:creator" content="@jeremyphoward"><meta name="twitter:site" content="@answerdotai"><meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="site-header"><a href="../index.html"><img class="site-logo" src="../logo.svg" alt="python-fasthtml"></a><details class="header-nav" open><summary>Menu</summary><nav aria-label="Primary"><ul><li><a href="https://fastht.ml">Home</a></li><li><a href="https://fastht.ml/about">Learn</a></li></ul></nav></details><div class="site-tools"><a href="https://github.com/answerdotai/fasthtml" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://x.com/answerdotai" aria-label="Fast.ai Twitter" title="Fast.ai Twitter"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a><pagefind-modal-trigger compact></pagefind-modal-trigger></div></header><div class="page-layout"><details class="site-nav" open><summary>Site navigation</summary><nav aria-label="Site"><ul><li><a href="../index.html">FastHTML</a></li><li><details open><summary><a href="../tutorials/index.html">Tutorials</a></summary><ul><li><a href="../tutorials/by_example.html">FastHTML By Example</a></li><li><a href="../tutorials/quickstart_for_web_devs.html">Web Devs Quickstart</a></li><li><a href="../tutorials/e2e.html">JS App Walkthrough</a></li><li><a href="../tutorials/jupyter_and_fasthtml.html">Using Jupyter to write FastHTML</a></li></ul></details></li><li><details open><summary><a href="../explains/index.html">Explanations</a></summary><ul><li><a href="../explains/explaining_xt_components.html">**FT** Components</a></li><li><a href="../explains/background_tasks.html">Background Tasks</a></li><li><a href="../explains/faq.html">FAQ</a></li><li><a href="../explains/minidataapi.html">MiniDataAPI Spec</a></li><li><a href="../explains/oauth.html">OAuth</a></li><li><a href="../explains/routes.html">Routes</a></li><li><a href="../explains/stripe.html">Stripe</a></li><li><a href="../explains/websockets.html">WebSockets</a></li></ul></details></li><li><details open><summary><a href="../ref/index.html">Reference</a></summary><ul><li><a href="../ref/concise_guide.html">Concise reference</a></li><li><a href="../ref/handlers.html">Handling handlers</a></li><li><a href="../ref/defining_xt_component.html">Custom Components</a></li><li><a href="../ref/best_practice.html">FastHTML Best Practices</a></li><li><a href="../ref/live_reload.html">Live Reloading</a></li><li><a href="../ref/response_types.html">Response Types</a></li></ul></details></li><li><details open><summary><a href="index.html">API</a></summary><ul><li><a href="core.html">Core</a></li><li><a href="components.html">Components</a></li><li><a href="xtend.html">Component extensions</a></li><li><a href="js.html">Javascript examples</a></li><li><a href="pico.html">Pico.css components</a></li><li><a href="svg.html">SVG</a></li><li><a href="jupyter.html">Jupyter compatibility</a></li><li><a href="oauth.html">OAuth</a></li><li><a href="cli.html">Command Line Tools</a></li><li><a href="authmw.html">Basic Auth Middleware</a></li><li><a href="fastapp.html">FastApp</a></li><li><a href="proxy.html">Proxy</a></li><li><a href="toaster.html">Toaster</a></li><li><a href="vite.html" aria-current="page">Vite</a></li></ul></details></li><li><details open><summary>unpublished</summary><ul><li><a href="../unpublished/tutorial_for_web_devs.html">BYO Blog</a></li></ul></details></li></ul></nav></details><aside class="page-side"><details open><summary>On this page</summary><nav class="toc" aria-label="On this page"><ol><li><a href="#configuring-an-app">Configuring an app</a><ol><li><a href="#add_vite">add_vite</a></li></ol></li><li><a href="#reading-manifest-tags-manually">Reading manifest tags manually</a><ol><li><a href="#vite_headers">vite_headers</a></li></ol></li></ol></nav></details><div class="page-actions"><a class="page-markdown" href="vite.md">View as Markdown</a></div></aside><main prose><header class="title-block"><h1>Vite</h1><p class="description">Vite+ asset headers and development server integration for FastHTML</p></header><p>Import <a href="vite.html#add_vite"><code>add_vite</code></a> and <a href="vite.html#vite_headers"><code>vite_headers</code></a> explicitly from <a href="vite.html"><code>fasthtml.vite</code></a> rather than <code>fasthtml.common</code>.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">fasthtml</span>.<span class="hl-variable">vite</span> <span class="hl-keyword">import</span> <span class="hl-variable">add_vite</span>, <span class="hl-variable">vite_headers</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<h2 id="configuring-an-app">Configuring an app</h2>
+<p><a href="vite.html#add_vite"><code>add_vite</code></a> wires a Vite+ project under <code>&lt;directory&gt;/&lt;dirname&gt;</code> into a <a href="core.html#fasthtml"><code>FastHTML</code></a> app.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">app</span> <span class="hl-operator">=</span> <span class="hl-function">FastHTML</span>()
+<span class="hl-function">add_vite</span>(<span class="hl-variable">app</span>, <span class="hl-variable">directory</span><span class="hl-operator">=</span><span class="hl-string">'.'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>In production mode (<code>dev=False</code>), <a href="vite.html#add_vite"><code>add_vite</code></a> mounts <code>&lt;dirname&gt;/dist</code> at <code>/&lt;dirname&gt;</code> with <a href="core.html#staticimmutable"><code>StaticImmutable</code></a> and prepends the asset tags from <code>.vite/manifest.json</code> to <code>app.hdrs</code> on startup. Pass <code>build=True</code> to run <code>vp run build</code> before loading the manifest.</p>
+<p>In development mode (<code>dev=True</code>), <a href="vite.html#add_vite"><code>add_vite</code></a> runs <code>vp dev</code> inside the app lifespan on <code>127.0.0.1:&lt;port&gt;</code>, waits up to 10 seconds for the server to listen, injects <code>/@vite/client</code> and <code>/src/&lt;entry_file&gt;</code> scripts for hot module replacement, and terminates the process on shutdown.</p>
+<h3 id="add_vite">add_vite</h3>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">add_vite</span>(
+    <span class="hl-variable">app</span>:<span class="hl-variable">fasthtml</span>.<span class="hl-property">core</span>.<span class="hl-property">FastHTML</span>, <span class="hl-comment"># FastHTML application to configure</span>
+    <span class="hl-variable">entry_file</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'index.js'</span>, <span class="hl-comment"># Entry filename under `&lt;dirname&gt;/src/`</span>
+    <span class="hl-variable">dirname</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'frontend'</span>, <span class="hl-comment"># Subdirectory holding the Vite project, also used as URL prefix</span>
+    <span class="hl-variable">directory</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'.'</span>, <span class="hl-comment"># Base directory containing `dirname`</span>
+    <span class="hl-variable">dev</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-comment"># Own a localhost `vp dev` server with hot module replacement</span>
+    <span class="hl-variable">port</span>:<span class="hl-type">int</span><span class="hl-operator">=</span><span class="hl-number">5173</span>, <span class="hl-comment"># Port for the `vp dev` server when `dev=True`</span>
+    <span class="hl-variable">build</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-comment"># Run `vp run build` on startup before loading the manifest</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Configure a FastHTML app to serve Vite+ assets or own a localhost <code>vp dev</code> server.</em></p>
+<h2 id="reading-manifest-tags-manually">Reading manifest tags manually</h2>
+<p>Use <a href="vite.html#vite_headers"><code>vite_headers</code></a> directly when you manage static serving yourself and only need the stylesheet, entry script, and modulepreload tags from <code>.vite/manifest.json</code>.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">hdrs</span> <span class="hl-operator">=</span> <span class="hl-function">vite_headers</span>(<span class="hl-string">'frontend/dist'</span>, <span class="hl-variable">entry</span><span class="hl-operator">=</span><span class="hl-string">'src/index.js'</span>, <span class="hl-variable">base</span><span class="hl-operator">=</span><span class="hl-string">'/frontend/'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<h3 id="vite_headers">vite_headers</h3>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">vite_headers</span>(
+    <span class="hl-variable">outdir</span>, <span class="hl-comment"># Build directory containing `.vite/manifest.json`</span>
+    <span class="hl-variable">entry</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'src/index.js'</span>, <span class="hl-comment"># Entry key in the Vite manifest</span>
+    <span class="hl-variable">base</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'/'</span>, <span class="hl-comment"># Public URL prefix, matching Vite's build `base`</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Read a Vite manifest and return its stylesheets, entry script, and module preloads.</em></p>
+</main></div><pagefind-modal></pagefind-modal>
+</body>
+</html>

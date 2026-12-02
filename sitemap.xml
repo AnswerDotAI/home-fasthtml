@@ -1,167 +1,149 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://www.fastht.ml/docs/index.html</loc>
-    <lastmod>2026-11-26T23:50:55.645Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/tutorials/index.html</loc>
-    <lastmod>2026-11-26T23:50:55.614Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/tutorials/e2e.html</loc>
-    <lastmod>2026-11-26T23:50:55.840Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/api/jupyter.html</loc>
-    <lastmod>2026-11-27T00:23:15.839Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/api/svg.html</loc>
-    <lastmod>2026-11-26T23:50:53.840Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/api/oauth.html</loc>
-    <lastmod>2026-11-26T23:50:53.839Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/api/index.html</loc>
-    <lastmod>2026-11-26T23:50:53.755Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/api/xtend.html</loc>
-    <lastmod>2026-11-26T23:50:53.889Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/explains/websockets.html</loc>
-    <lastmod>2026-11-27T00:09:30.398Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/explains/index.html</loc>
-    <lastmod>2026-11-26T23:50:53.751Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/explains/background_tasks.html</loc>
-    <lastmod>2026-11-26T23:50:53.763Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/explains/routes.html</loc>
-    <lastmod>2026-11-26T23:50:53.810Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/explains/minidataapi.html</loc>
-    <lastmod>2026-11-26T23:50:53.849Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/ref/defining_xt_component.html</loc>
-    <lastmod>2026-11-26T23:50:55.781Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/ref/index.html</loc>
-    <lastmod>2026-11-26T23:50:55.582Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/ref/live_reload.html</loc>
-    <lastmod>2026-11-26T23:50:55.824Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/ref/best_practice.html</loc>
-    <lastmod>2026-11-27T00:09:30.237Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/ref/concise_guide.html</loc>
-    <lastmod>2026-11-27T00:09:30.450Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/ref/handlers.html</loc>
-    <lastmod>2026-11-27T00:23:15.847Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/ref/response_types.html</loc>
-    <lastmod>2026-11-26T23:50:55.812Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/unpublished/tutorial_for_web_devs.html</loc>
-    <lastmod>2026-11-26T23:50:55.853Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/explains/faq.html</loc>
-    <lastmod>2026-11-26T23:50:53.774Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/explains/stripe.html</loc>
-    <lastmod>2026-11-26T23:50:53.759Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/explains/explaining_xt_components.html</loc>
-    <lastmod>2026-11-26T23:50:53.765Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/explains/oauth.html</loc>
-    <lastmod>2026-11-26T23:50:53.816Z</lastmod>
-  </url>
-  <url>
     <loc>https://www.fastht.ml/docs/api/core.html</loc>
-    <lastmod>2026-11-27T00:23:16.097Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/api/pico.html</loc>
-    <lastmod>2026-11-26T23:50:53.781Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/api/cli.html</loc>
-    <lastmod>2026-11-26T23:50:53.759Z</lastmod>
-  </url>
-  <url>
-    <loc>https://www.fastht.ml/docs/api/js.html</loc>
-    <lastmod>2026-11-26T23:50:53.784Z</lastmod>
   </url>
   <url>
     <loc>https://www.fastht.ml/docs/api/components.html</loc>
-    <lastmod>2026-11-26T23:50:53.860Z</lastmod>
   </url>
   <url>
-    <loc>https://www.fastht.ml/docs/tutorials/quickstart_for_web_devs.html</loc>
-    <lastmod>2026-11-27T00:09:30.474Z</lastmod>
+    <loc>https://www.fastht.ml/docs/api/xtend.html</loc>
   </url>
   <url>
-    <loc>https://www.fastht.ml/docs/tutorials/jupyter_and_fasthtml.html</loc>
-    <lastmod>2026-11-26T23:50:55.833Z</lastmod>
+    <loc>https://www.fastht.ml/docs/api/js.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/api/pico.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/api/svg.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/api/jupyter.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/api/oauth.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/api/cli.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/api/authmw.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/api/fastapp.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/api/index.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/api/proxy.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/api/toaster.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/api/vite.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/explains/background_tasks.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/explains/explaining_xt_components.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/explains/faq.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/explains/index.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/explains/minidataapi.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/explains/oauth.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/explains/routes.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/explains/stripe.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/explains/websockets.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/index.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/ref/best_practice.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/ref/concise_guide.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/ref/defining_xt_component.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/ref/handlers.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/ref/index.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/ref/live_reload.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/ref/response_types.html</loc>
   </url>
   <url>
     <loc>https://www.fastht.ml/docs/tutorials/by_example.html</loc>
-    <lastmod>2026-11-27T00:23:15.853Z</lastmod>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/tutorials/e2e.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/tutorials/index.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/tutorials/jupyter_and_fasthtml.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/tutorials/quickstart_for_web_devs.html</loc>
+  </url>
+  <url>
+    <loc>https://www.fastht.ml/docs/unpublished/tutorial_for_web_devs.html</loc>
   </url>
   <url>
     <loc>https://www.fastht.ml/</loc>
-    <lastmod>2026-11-27T00:23:34+00:00</lastmod>
+    <lastmod>2026-12-02T03:32:03+00:00</lastmod>
   </url>
   <url>
     <loc>https://www.fastht.ml/about</loc>
-    <lastmod>2026-11-27T00:23:34+00:00</lastmod>
+    <lastmod>2026-12-02T03:32:03+00:00</lastmod>
   </url>
   <url>
     <loc>https://www.fastht.ml/about/vision</loc>
-    <lastmod>2026-11-27T00:23:34+00:00</lastmod>
+    <lastmod>2026-12-02T03:32:03+00:00</lastmod>
   </url>
   <url>
     <loc>https://www.fastht.ml/about/foundation</loc>
-    <lastmod>2026-11-27T00:23:34+00:00</lastmod>
+    <lastmod>2026-12-02T03:32:03+00:00</lastmod>
   </url>
   <url>
     <loc>https://www.fastht.ml/about/tech</loc>
-    <lastmod>2026-11-27T00:23:34+00:00</lastmod>
+    <lastmod>2026-12-02T03:32:03+00:00</lastmod>
   </url>
   <url>
     <loc>https://www.fastht.ml/about/components</loc>
-    <lastmod>2026-11-27T00:23:34+00:00</lastmod>
+    <lastmod>2026-12-02T03:32:03+00:00</lastmod>
   </url>
   <url>
     <loc>https://www.fastht.ml/docs/llms.txt</loc>
-    <lastmod>2026-11-27T00:23:34+00:00</lastmod>
+    <lastmod>2026-12-02T03:32:03+00:00</lastmod>
   </url>
   <url>
     <loc>https://www.fastht.ml/docs/llms.html</loc>
-    <lastmod>2026-11-27T00:23:34+00:00</lastmod>
+    <lastmod>2026-12-02T03:32:03+00:00</lastmod>
   </url>
 </urlset>

@@ -1,37 +1,72 @@
 # fasthtml
 
-> Write and review idiomatic FastHTML apps (Starlette, Uvicorn, HTMX, and fastcore's `FT` FastTags for server-rendered hypermedia).
+> Write and review idiomatic FastHTML apps (HTMX 4, `<hx-partial>`-first server-rendered hypermedia on Starlette, Uvicorn, and fastcore `FT` FastTags).
 
 Base URL: https://www.fastht.ml/docs/
 
 ### Idioms
 
+- HTMX 4 default: `metaCharacter='-'`, `defaultTimeout=0`, `noSwap=[204, 304, '4xx', '5xx']` (`htmx_cfg=` overrides, `htmx4=False` for HTMX 2); opt-in inheritance via `_inherited` (`hx_target_inherited`, `hx_swap_inherited`).
+- `<hx-partial>`-first (over `hx_swap_oob`): triggers usually omit `hx_target`/`hx_swap` (`hx_post=save`), routes return partials (`Partial(el)`→`#el.id` `outerHTML`; `Partial(sel, *c, swap=...)` `innerHTML` default; `Replace`, `Morph` `outerMorph`/`innerMorph`, `Append`, `Prepend`, `Before`, `After`, `Clear`, `Delete`; `Partials(*els)` for multi-target). Partials-only responses skip primary swap    /`''` beside a partial leaves caller intact; use `Clear`/`Delete`
+- responses: HTMX requests return partials or fragments (caller `target_id`/`hx_swap` for relative targets or page nav); normal requests add document boilerplate.
 - FT: Python call; positional children, keyword attributes; return FT or tuple. No templates, serializers, or JSON-rendering pipeline.
 - not FastAPI-compatible, not for JSON APIs; JS-native web components and vanilla JS, not React/Vue/Svelte.
 - Pico CSS, `fastlite`, Surreal, `css-scope-inline`: bundled, optional; SQLAlchemy/`fastsql` and any CSS framework work.
 - `@rt`: function-name path; GET+POST default. Normally no verb restrictions. When needed, `@rt('/x')` + `def get(...)` infers GET; no redundant `methods=`.
 - handler references: `hx_post=save`, `href=edit.to(id=record.id)`; no copied URL strings.
 - typed handler arguments bind form/query fields; `req`, `sess`, `auth` injected. No FastAPI `Depends`, `Form`, `response_model`.
-- HTMX action → FT fragment; `target_id`, `hx_swap` on caller. Normal requests gain document boilerplate.
-- HTMX 4 default (`metaCharacter='-'`, `defaultTimeout=0`, `noSwap=[204, 304, '4xx', '5xx']`; `htmx_cfg=` overrides, `htmx4=False` for HTMX 2); opt-in inheritance via `_inherited` (`hx_target_inherited`, `hx_swap_inherited`).
 - components: small functions; record rendering: `__ft__`. No controller/form-class framework.
 - `Titled`: meta title + H1 + `Container`.
 - shared auth: Beforeware; authorize actions as well as pages.
 - `from fasthtml.common import *`; `app,rt = fast_app()`; `serve()`; no `__main__` guard.
 
-## Modules
+## Tutorials
 
-- [fasthtml.core](api/core.html.md): The `FastHTML` subclass of `Starlette`.
-- [fasthtml.proxy](llms-proxy.txt): Streaming HTTP responses, bidirectional WebSocket forwarding, and prefix proxy routes
-- [fasthtml.vite](llms-vite.txt): Vite+ asset headers and development server integration for FastHTML
+- [Tutorials](tutorials/index.md)
+- [FastHTML By Example](tutorials/by_example.md): An introduction to FastHTML from the ground up, with four complete examples
+- [Web Devs Quickstart](tutorials/quickstart_for_web_devs.md): A fast introduction to FastHTML for experienced web developers.
+- [JS App Walkthrough](tutorials/e2e.md): How to build a website with custom JavaScript in FastHTML step-by-step
+- [Using Jupyter to write FastHTML](tutorials/jupyter_and_fasthtml.md): Writing FastHTML applications in Jupyter notebooks requires a slightly different process than normal Python applications.
 
-## Docs
+## Explanations
 
-- [FastHTML concise guide](ref/concise_guide.html.md): Idiomatic app overview
-- [Handling Handlers](ref/handlers.html.md): Request/response handlers, binding, and responses
-- [Routes](explains/routes.html.md): How routing works
-- [HTMX reference](https://raw.githubusercontent.com/bigskysoftware/htmx/master/www/content/reference.md): Attributes, CSS classes, headers, events, extensions, JS methods, config
-- [Starlette quick guide](https://gist.githubusercontent.com/jph00/e91192e9bdc1640f5421ce3c904f2efb/raw/61a2774912414029edaf1a55b506f0e283b93c46/starlette-quick.md): Useful Starlette features
+- [Explanations](explains/index.md)
+- [**FT** Components](explains/explaining_xt_components.md): **FT** components turn Python objects into HTML.
+- [Background Tasks](explains/background_tasks.md): Background tasks are functions run after handlers return a response.
+- [FAQ](explains/faq.md): Frequently Asked Questions
+- [MiniDataAPI Spec](explains/minidataapi.md)
+- [OAuth](explains/oauth.md)
+- [Routes](explains/routes.md)
+- [fasthtml.stripe_otp](explains/stripe.md): Minimal Stripe one-time payment link and webhook tutorial
+- [WebSockets](explains/websockets.md)
+
+## Reference
+
+- [Reference](ref/index.md)
+- [Concise reference](ref/concise_guide.md): An information-dense guide showing LLMs how to create FastHTML apps with MonsterUI and Fastlite
+- [Handling handlers](ref/handlers.md): How handlers work in FastHTML
+- [Custom Components](ref/defining_xt_component.md)
+- [FastHTML Best Practices](ref/best_practice.md)
+- [Live Reloading](ref/live_reload.md)
+- [Response Types](ref/response_types.md): A list of the different HTTP response types available to your FastHTML route handlers.
+
+## API
+
+- [API](api/index.md)
+- [fasthtml.core](api/core.md): The `FastHTML` subclass of `Starlette`.
+- [fasthtml.components](api/components.md): `ft_html` and `ft_hx` functions to add some conveniences to `ft`, along with a full set of basic HTML components, and functions to work with forms and `FT` conversion
+- [fasthtml.xtend](api/xtend.md): Simple extensions to standard HTML components, such as adding sensible defaults
+- [fasthtml.js](api/js.md): Basic external Javascript lib wrappers
+- [fasthtml.pico](api/pico.md): Basic components for generating Pico CSS tags
+- [fasthtml.svg](api/svg.md): Simple SVG FT elements
+- [fasthtml.jupyter](api/jupyter.md): Use FastHTML in Jupyter notebooks
+- [fasthtml.oauth](api/oauth.md): Basic scaffolding for handling OAuth
+- [fasthtml.cli](api/cli.md): Railway deployment CLI helpers (`railway_link`, `railway_deploy`)
+- [fasthtml.authmw](api/authmw.md): HTTP Basic Authentication middleware and logout helper for FastHTML apps.
+- [fasthtml.fastapp](api/fastapp.md): The `fast_app` convenience wrapper
+- [fasthtml.proxy](api/proxy.md): Streaming HTTP responses, bidirectional WebSocket forwarding, and prefix proxy routes
+- [fasthtml.toaster](api/toaster.md): Session-backed toast notifications with HTMX injection for FastHTML apps.
+- [fasthtml.vite](api/vite.md): Vite+ asset headers and development server integration for FastHTML
 
 ## Examples
 
@@ -39,19 +74,10 @@ Base URL: https://www.fastht.ml/docs/
 - [Todo list application](https://raw.githubusercontent.com/AnswerDotAI/fasthtml/main/examples/adv_app.py): Full CRUD walkthrough with HTMX
 - [Websockets application](https://raw.githubusercontent.com/AnswerDotAI/fasthtml/main/examples/basic_ws.py): Minimal HTMX WebSockets example
 
-## Optional
+## External
 
-- [Surreal](https://raw.githubusercontent.com/AnswerDotAI/surreal/main/README.md): Tiny inline JS alternative to jQuery with Locality of Behavior (`me`, `any`)
+- [HTMX 4 docs](https://four.htmx.org/docs.md): Single-file HTMX 4 docs (partials, inheritance, morphing, events, config)
+- [HTMX 4 reference](https://four.htmx.org/llms.txt): HTMX 4 llms.txt index of attributes, headers, events, tags, and extensions
+- [Starlette quick guide](https://gist.githubusercontent.com/jph00/e91192e9bdc1640f5421ce3c904f2efb/raw/61a2774912414029edaf1a55b506f0e283b93c46/starlette-quick.md): Useful Starlette features
 - [Starlette full documentation](https://gist.githubusercontent.com/jph00/809e4a4808d4510be0e3dc9565e9cbd3/raw/9b717589ca44cedc8aaf00b2b8cacef922964c0f/starlette-sml.md): Relevant Starlette reference
-- [JS App Walkthrough](tutorials/e2e.html.md): End-to-end app walkthrough and Railway deployment
-- [FastHTML by Example](tutorials/by_example.html.md): Four idiomatic HTMX example apps
-- [Using Jupyter to write FastHTML](tutorials/jupyter_and_fasthtml.html.md): Developing apps in Jupyter notebooks
-- [FT Components](explains/explaining_xt_components.html.md): How FT components represent HTML in Python
-- [FAQ](explains/faq.html.md): Common questions
-- [MiniDataAPI Spec](explains/minidataapi.html.md): Uniform API across database engines
-- [OAuth](explains/oauth.html.md): OAuth setup and flows
-- [WebSockets](explains/websockets.html.md): WebSockets guide
-- [Custom Components](ref/defining_xt_component.html.md): Creating custom FT components
-- [Live Reloading](ref/live_reload.html.md): Live reloading during development
-
-<!-- Generated by pyskills-llms; edit fasthtml/skill.py, not this file -->
+- [Surreal](https://raw.githubusercontent.com/AnswerDotAI/surreal/main/README.md): Tiny inline JS alternative to jQuery with Locality of Behavior (`me`, `any`)

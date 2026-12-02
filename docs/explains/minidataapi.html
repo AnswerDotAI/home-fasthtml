@@ -1,525 +1,307 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-
+<!doctype html>
+<html>
+<head>
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-
-
-<title>MiniDataAPI Spec – python-fasthtml</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniDataAPI Spec - python-fasthtml</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
-span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: 1.5em;}
-div.column{flex: auto;}
-@media screen {
-div.columns{gap: min(4vw, 1.5em);}
-div.column{overflow-x: auto;}
+.tmpl-tok { font-family: monospace; font-size: 0.85em; padding: 0.05em 0.4em; border-radius: 0.5em; border: 1px solid; white-space: nowrap; }
+.tmpl-var { background: light-dark(oklch(0.96 0.06 95), oklch(0.3 0.05 95)); border-color: light-dark(oklch(0.8 0.12 85), oklch(0.55 0.1 85)); }
+.tmpl-sect { background: light-dark(oklch(0.96 0.04 305), oklch(0.3 0.05 305)); border-color: light-dark(oklch(0.75 0.12 305), oklch(0.55 0.12 305)); }
+.tmpl-filled { background: light-dark(oklch(0.95 0.05 155 / 0.6), oklch(0.32 0.05 155 / 0.6)); border-radius: 0.2em; }
+tr.tmpl-row > td { padding: 0.1em 0.4em; border: none; }
+pre code .hl-markup-bold { font-weight: bold; }
+pre code .hl-markup-strikethrough { text-decoration: line-through; }
+pre code .hl-markup-highlight { background: light-dark(oklch(0.93 0.09 95 / 0.7), oklch(0.45 0.08 95 / 0.45)); }
+details > summary { cursor: pointer; font-weight: 600; }
+[data-panel] { margin-block: 1em; padding: 0.75em 1em; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 0.4em; }
+[data-panel] > header, [data-panel] > summary { font-weight: 600; }
+[data-callout] { border-inline-start: 0.3em solid var(--callout-color, #3979c3); }
+[data-callout="tip"] { --callout-color: #28864a; }
+[data-callout="important"] { --callout-color: #8653b8; }
+[data-callout="warning"] { --callout-color: #a87800; }
+[data-callout="caution"] { --callout-color: #c44040; }
+@media (prefers-color-scheme: light) {
+pre code .hl-attribute { color: #795e26; }
+pre code .hl-attribute-builtin { color: #16825d; }
+pre code .hl-boolean { color: #0000ff; }
+pre code .hl-character { color: #c72e0f; }
+pre code .hl-character-special { color: #343434; }
+pre code .hl-comment { color: #008000; }
+pre code .hl-comment-documentation { color: #008000; }
+pre code .hl-comment-error { color: #ff0000; font-weight: bold; }
+pre code .hl-comment-hint { color: #008000; }
+pre code .hl-comment-note { color: #16825d; font-weight: bold; }
+pre code .hl-comment-todo { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-comment-warning { color: #800000; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #0000ff; }
+pre code .hl-constant-macro { color: #16825d; }
+pre code .hl-constructor { color: #0000ff; }
+pre code .hl-constructor-python { color: #16825d; }
+pre code .hl-diff-delta { background-color: #ffcccc; }
+pre code .hl-diff-minus { background-color: #ffa3a3; }
+pre code .hl-diff-plus { background-color: #ebf1dd; }
+pre code .hl-error { color: #ff0000; }
+pre code .hl-function { color: #795e26; }
+pre code .hl-function-builtin { color: #795e26; }
+pre code .hl-function-call { color: #795e26; }
+pre code .hl-function-macro { color: #795e26; }
+pre code .hl-function-method { color: #795e26; }
+pre code .hl-function-method-call { color: #795e26; }
+pre code .hl-highlighted { background-color: #e5e5e5; }
+pre code .hl-keyword { color: #0000ff; }
+pre code .hl-keyword-conditional { color: #af00db; }
+pre code .hl-keyword-conditional-ternary { color: #af00db; }
+pre code .hl-keyword-coroutine { color: #0000ff; }
+pre code .hl-keyword-debug { color: #0000ff; }
+pre code .hl-keyword-directive { color: #0000ff; }
+pre code .hl-keyword-directive-define { color: #0000ff; }
+pre code .hl-keyword-exception { color: #af00db; }
+pre code .hl-keyword-export { color: #0000ff; }
+pre code .hl-keyword-function { color: #0000ff; }
+pre code .hl-keyword-import { color: #af00db; }
+pre code .hl-keyword-modifier { color: #0000ff; }
+pre code .hl-keyword-operator { color: #0000ff; }
+pre code .hl-keyword-repeat { color: #af00db; }
+pre code .hl-keyword-return { color: #af00db; }
+pre code .hl-keyword-type { color: #0000ff; }
+pre code .hl-label { color: #0451a5; }
+pre code .hl-markup { color: #800000; }
+pre code .hl-markup-environment { color: #800000; }
+pre code .hl-markup-environment-name { color: #800000; }
+pre code .hl-markup-heading { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #c72e0f; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #795e26; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #008000; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-5-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #af00db; font-weight: bold; }
+pre code .hl-markup-italic { color: #343434; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #0451a5; }
+pre code .hl-markup-link-url { color: #343434; }
+pre code .hl-markup-list { color: #800000; }
+pre code .hl-markup-list-checked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-math { color: #800000; }
+pre code .hl-markup-quote { color: #800000; }
+pre code .hl-markup-raw { color: #343434; }
+pre code .hl-markup-raw-block { color: #343434; }
+pre code .hl-markup-raw-markdown { color: #c72e0f; }
+pre code .hl-markup-raw-markdown_inline { color: #c72e0f; }
+pre code .hl-markup-strikethrough { color: #343434; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #000080; font-weight: bold; }
+pre code .hl-markup-underline { color: #800000; text-decoration: underline; }
+pre code .hl-module { color: #16825d; }
+pre code .hl-module-builtin { color: #800000; }
+pre code .hl-namespace { color: #16825d; }
+pre code .hl-number { color: #098658; }
+pre code .hl-number-float { color: #098658; }
+pre code .hl-operator { color: #343434; }
+pre code .hl-property { color: #0451a5; }
+pre code .hl-punctuation-bracket { color: #343434; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #af00db; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #800000; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #c72e0f; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #008000; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #000080; }
+pre code .hl-punctuation-delimiter { color: #343434; }
+pre code .hl-punctuation-special { color: #343434; }
+pre code .hl-string { color: #c72e0f; }
+pre code .hl-string-documentation { color: #c72e0f; }
+pre code .hl-string-escape { color: #343434; }
+pre code .hl-string-regexp { color: #c72e0f; }
+pre code .hl-string-special { color: #343434; }
+pre code .hl-string-special-path { color: #343434; }
+pre code .hl-string-special-symbol { color: #343434; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #0000ff; }
+pre code .hl-tag-attribute { color: #0451a5; }
+pre code .hl-tag-builtin { color: #0000ff; }
+pre code .hl-tag-delimiter { color: #000000; }
+pre code .hl-type { color: #16825d; }
+pre code .hl-type-builtin { color: #0000ff; }
+pre code .hl-type-builtin-tsx { color: #16825d; }
+pre code .hl-type-builtin-typescript { color: #16825d; }
+pre code .hl-type-definition { color: #16825d; }
+pre code .hl-variable { color: #0451a5; }
+pre code .hl-variable-builtin { color: #0000ff; }
+pre code .hl-variable-member { color: #0451a5; }
+pre code .hl-variable-parameter { color: #0451a5; }
+pre code .hl-variable-parameter-builtin { color: #800000; }
 }
-div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-ul.task-list{list-style: none;}
-ul.task-list li input[type="checkbox"] {
-  width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
-  vertical-align: middle;
-}
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+@media (prefers-color-scheme: dark) {
+pre code .hl-attribute { color: #dcdcaa; }
+pre code .hl-attribute-builtin { color: #4ec9b0; }
+pre code .hl-boolean { color: #569cd6; }
+pre code .hl-character { color: #ce9178; }
+pre code .hl-character-special { color: #d4d4d4; }
+pre code .hl-comment { color: #6a9955; }
+pre code .hl-comment-documentation { color: #6a9955; }
+pre code .hl-comment-error { color: #f44747; font-weight: bold; }
+pre code .hl-comment-hint { color: #6a9955; }
+pre code .hl-comment-note { color: #4ec9b0; font-weight: bold; }
+pre code .hl-comment-todo { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-comment-warning { color: #d7ba7d; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #569cd6; }
+pre code .hl-constant-macro { color: #4ec9b0; }
+pre code .hl-constructor { color: #569cd6; }
+pre code .hl-constructor-python { color: #4ec9b0; }
+pre code .hl-diff-delta { background-color: #4b1818; }
+pre code .hl-diff-minus { background-color: #6f1313; }
+pre code .hl-diff-plus { background-color: #4b5632; }
+pre code .hl-error { color: #f44747; }
+pre code .hl-function { color: #dcdcaa; }
+pre code .hl-function-builtin { color: #dcdcaa; }
+pre code .hl-function-call { color: #dcdcaa; }
+pre code .hl-function-macro { color: #dcdcaa; }
+pre code .hl-function-method { color: #dcdcaa; }
+pre code .hl-function-method-call { color: #dcdcaa; }
+pre code .hl-highlighted { background-color: #222222; }
+pre code .hl-keyword { color: #569cd6; }
+pre code .hl-keyword-conditional { color: #c586c0; }
+pre code .hl-keyword-conditional-ternary { color: #c586c0; }
+pre code .hl-keyword-coroutine { color: #569cd6; }
+pre code .hl-keyword-debug { color: #569cd6; }
+pre code .hl-keyword-directive { color: #569cd6; }
+pre code .hl-keyword-directive-define { color: #569cd6; }
+pre code .hl-keyword-exception { color: #c586c0; }
+pre code .hl-keyword-export { color: #569cd6; }
+pre code .hl-keyword-function { color: #569cd6; }
+pre code .hl-keyword-import { color: #c586c0; }
+pre code .hl-keyword-modifier { color: #569cd6; }
+pre code .hl-keyword-operator { color: #569cd6; }
+pre code .hl-keyword-repeat { color: #c586c0; }
+pre code .hl-keyword-return { color: #c586c0; }
+pre code .hl-keyword-type { color: #569cd6; }
+pre code .hl-label { color: #9cdcfe; }
+pre code .hl-markup { color: #d7ba7d; }
+pre code .hl-markup-environment { color: #d7ba7d; }
+pre code .hl-markup-environment-name { color: #d7ba7d; }
+pre code .hl-markup-heading { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #ce9178; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #dcdcaa; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #6a9955; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #c586c0; font-weight: bold; }
+pre code .hl-markup-italic { color: #d4d4d4; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #9cdcfe; }
+pre code .hl-markup-link-url { color: #d4d4d4; }
+pre code .hl-markup-list { color: #d7ba7d; }
+pre code .hl-markup-list-checked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-math { color: #d7ba7d; }
+pre code .hl-markup-quote { color: #d7ba7d; }
+pre code .hl-markup-raw { color: #d4d4d4; }
+pre code .hl-markup-raw-block { color: #d4d4d4; }
+pre code .hl-markup-raw-markdown { color: #ce9178; }
+pre code .hl-markup-raw-markdown_inline { color: #ce9178; }
+pre code .hl-markup-strikethrough { color: #d4d4d4; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-underline { color: #d7ba7d; text-decoration: underline; }
+pre code .hl-module { color: #4ec9b0; }
+pre code .hl-module-builtin { color: #d7ba7d; }
+pre code .hl-namespace { color: #4ec9b0; }
+pre code .hl-number { color: #b5cea8; }
+pre code .hl-number-float { color: #b5cea8; }
+pre code .hl-operator { color: #d4d4d4; }
+pre code .hl-property { color: #9cdcfe; }
+pre code .hl-punctuation-bracket { color: #d4d4d4; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #c586c0; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #d7ba7d; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #ce9178; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #6a9955; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #646695; }
+pre code .hl-punctuation-delimiter { color: #d4d4d4; }
+pre code .hl-punctuation-special { color: #d4d4d4; }
+pre code .hl-string { color: #ce9178; }
+pre code .hl-string-documentation { color: #ce9178; }
+pre code .hl-string-escape { color: #d4d4d4; }
+pre code .hl-string-regexp { color: #ce9178; }
+pre code .hl-string-special { color: #d4d4d4; }
+pre code .hl-string-special-path { color: #d4d4d4; }
+pre code .hl-string-special-symbol { color: #d4d4d4; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #569cd6; }
+pre code .hl-tag-attribute { color: #9cdcfe; }
+pre code .hl-tag-builtin { color: #569cd6; }
+pre code .hl-tag-delimiter { color: #808080; }
+pre code .hl-type { color: #4ec9b0; }
+pre code .hl-type-builtin { color: #569cd6; }
+pre code .hl-type-builtin-tsx { color: #4ec9b0; }
+pre code .hl-type-builtin-typescript { color: #4ec9b0; }
+pre code .hl-type-definition { color: #4ec9b0; }
+pre code .hl-variable { color: #9cdcfe; }
+pre code .hl-variable-builtin { color: #569cd6; }
+pre code .hl-variable-member { color: #9cdcfe; }
+pre code .hl-variable-parameter { color: #9cdcfe; }
+pre code .hl-variable-parameter-builtin { color: #d7ba7d; }
 }
 </style>
-
-
-<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
-<script src="../site_libs/quarto-nav/headroom.min.js"></script>
-<script src="../site_libs/clipboard/clipboard.min.js"></script>
-<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
-<script src="../site_libs/quarto-search/fuse.min.js"></script>
-<script src="../site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="../">
-<link href="../favicon.ico" rel="icon">
-<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
-<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="../site_libs/quarto-html/popper.min.js"></script>
-<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
-<script src="../site_libs/quarto-html/anchor.min.js"></script>
-<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
-<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
-<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-3014c4ed71da8e0b014e168934d92dd4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script id="quarto-search-options" type="application/json">{
-  "location": "navbar",
-  "copy-button": false,
-  "collapse-after": 3,
-  "panel-placement": "end",
-  "type": "overlay",
-  "limit": 50,
-  "keyboard-shortcut": [
-    "f",
-    "/",
-    "s"
-  ],
-  "show-item-context": false,
-  "language": {
-    "search-no-results-text": "No results",
-    "search-matching-documents-text": "matching documents",
-    "search-copy-link-title": "Copy link to search",
-    "search-hide-matches-text": "Hide additional matches",
-    "search-more-match-text": "more match in this document",
-    "search-more-matches-text": "more matches in this document",
-    "search-clear-button-title": "Clear",
-    "search-text-placeholder": "",
-    "search-detached-cancel-button-title": "Cancel",
-    "search-submit-button-title": "Submit",
-    "search-label": "Search"
-  }
-}</script>
-
-
-<link rel="stylesheet" href="../styles.css">
-<meta property="og:title" content="MiniDataAPI Spec – python-fasthtml">
-<meta property="og:description" content="The fastest way to create an HTML app">
-<meta property="og:site_name" content="python-fasthtml">
-<meta name="twitter:title" content="MiniDataAPI Spec – python-fasthtml">
-<meta name="twitter:description" content="The fastest way to create an HTML app">
-<meta name="twitter:image" content="https://www.fastht.ml/docs/og-image.png">
-<meta name="twitter:creator" content="@jeremyphoward">
-<meta name="twitter:site" content="@answerdotai">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://www.fastht.ml/docs/explains/minidataapi.html">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script type="module">import katex from "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.mjs";
+(o => { for (const el of o.querySelectorAll('span.math:not([data-mathed]), div.math:not([data-mathed])')) { el.dataset.mathed = 1; katex.render(el.textContent, el, {displayMode: el.classList.contains('display'), throwOnError: false}); } })(document);</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@answerdotai/answerui@0/answerui/assets/styles.css"><link rel="stylesheet" href="../_fastship/fastship.css"><link rel="stylesheet" href="../pagefind/pagefind-component-ui.css"><link rel="stylesheet" href="../styles.css"><link rel="icon" href="../favicon.ico"><script type="module">
+const scriptUrl = new URL("../pagefind/pagefind-component-ui.js", document.baseURI);
+const bundleUrl = new URL(".", scriptUrl).href;
+const config = document.createElement("pagefind-config");
+config.setAttribute("bundle-path", bundleUrl);
+document.body.prepend(config);
+await import(scriptUrl.href);
+</script><script defer src="../_fastship/fastship.js"></script><meta property="og:title" content="MiniDataAPI Spec - python-fasthtml"><meta property="og:description" content="The fastest way to create an HTML app"><meta property="og:site_name" content="python-fasthtml"><meta name="twitter:title" content="MiniDataAPI Spec - python-fasthtml"><meta name="twitter:description" content="The fastest way to create an HTML app"><meta name="twitter:image" content="https://www.fastht.ml/docs/og-image.png"><meta name="twitter:creator" content="@jeremyphoward"><meta name="twitter:site" content="@answerdotai"><meta name="twitter:card" content="summary_large_image">
 </head>
-
-<body class="nav-sidebar floating nav-fixed quarto-light">
-
-<div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
-      <div class="navbar-container container-fluid">
-      <div class="navbar-brand-container mx-auto">
-    <a href="../index.html" class="navbar-brand navbar-brand-logo">
-    <img src="../logo.svg" alt="" class="navbar-logo light-content">
-    <img src="../logo.svg" alt="" class="navbar-logo dark-content">
-    </a>
-  </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
-  <span class="navbar-toggler-icon"></span>
-</button>
-          <div class="collapse navbar-collapse" id="navbarCollapse">
-            <ul class="navbar-nav navbar-nav-scroll me-auto">
-  <li class="nav-item">
-    <a class="nav-link" href="https://fastht.ml"> 
-<span class="menu-text">Home</span></a>
-  </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="https://fastht.ml/about"> 
-<span class="menu-text">Learn</span></a>
-  </li>  
-</ul>
-            <ul class="navbar-nav navbar-nav-scroll ms-auto">
-  <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/answerdotai/fasthtml"> <i class="bi bi-github" role="img">
-</i> 
-<span class="menu-text"></span></a>
-  </li>  
-  <li class="nav-item compact">
-    <a class="nav-link" href="https://x.com/answerdotai"> <i class="bi bi-twitter" role="img" aria-label="Fast.ai Twitter">
-</i> 
-<span class="menu-text"></span></a>
-  </li>  
-</ul>
-          </div> <!-- /navcollapse -->
-            <div class="quarto-navbar-tools">
-</div>
-      </div> <!-- /container-fluid -->
-    </nav>
-  <nav class="quarto-secondary-nav">
-    <div class="container-fluid d-flex">
-      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
-        <i class="bi bi-layout-text-sidebar-reverse"></i>
-      </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../explains/index.html">Explanations</a></li><li class="breadcrumb-item"><a href="../explains/minidataapi.html">MiniDataAPI Spec</a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
-        </a>
-    </div>
-  </nav>
-</header>
-<!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
-<!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
-    <div class="sidebar-menu-container"> 
-    <ul class="list-unstyled mt-1">
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Get Started</span></a>
-  </div>
-</li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a href="../tutorials/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Tutorials</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../tutorials/by_example.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">FastHTML By Example</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../tutorials/quickstart_for_web_devs.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Web Devs Quickstart</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../tutorials/e2e.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">JS App Walkthrough</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../tutorials/jupyter_and_fasthtml.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Using Jupyter to write FastHTML</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a href="../explains/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Explanations</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../explains/background_tasks.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Background Tasks</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../explains/explaining_xt_components.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><strong>FT</strong> Components</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../explains/faq.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">FAQ</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../explains/minidataapi.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">MiniDataAPI Spec</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../explains/oauth.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">OAuth</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../explains/routes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Routes</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../explains/stripe.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Stripe</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../explains/websockets.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">WebSockets</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a href="../ref/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Reference</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../ref/concise_guide.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Concise reference</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../ref/best_practice.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">FastHTML Best Practices</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../ref/defining_xt_component.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Custom Components</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../ref/handlers.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Handling handlers</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../ref/live_reload.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Live Reloading</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../ref/response_types.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Response Types</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a href="../api/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Source</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../api/core.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Core</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../api/components.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Components</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../api/xtend.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Component extensions</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../api/js.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Javascript examples</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../api/pico.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Pico.css components</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../api/svg.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">SVG</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../api/jupyter.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Jupyter compatibility</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../api/oauth.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">OAuth</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../api/cli.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Command Line Tools</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-    </ul>
-    </div>
-</nav>
-<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
-<!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul>
-  <li><a href="#why" id="toc-why" class="nav-link active" data-scroll-target="#why">Why?</a>
-  <ul class="collapse">
-  <li><a href="#easy-to-learn-quick-to-implement" id="toc-easy-to-learn-quick-to-implement" class="nav-link" data-scroll-target="#easy-to-learn-quick-to-implement">Easy to learn, quick to implement</a></li>
-  <li><a href="#limitations-of-the-minidataapi-specification" id="toc-limitations-of-the-minidataapi-specification" class="nav-link" data-scroll-target="#limitations-of-the-minidataapi-specification">Limitations of the MiniDataAPI Specification</a></li>
-  <li><a href="#summary-of-the-minidataapi-design" id="toc-summary-of-the-minidataapi-design" class="nav-link" data-scroll-target="#summary-of-the-minidataapi-design">Summary of the MiniDataAPI Design</a></li>
-  </ul></li>
-  <li><a href="#connectconstruct-the-database" id="toc-connectconstruct-the-database" class="nav-link" data-scroll-target="#connectconstruct-the-database">Connect/construct the database</a></li>
-  <li><a href="#tables" id="toc-tables" class="nav-link" data-scroll-target="#tables">Tables</a>
-  <ul class="collapse">
-  <li><a href="#creating-tables" id="toc-creating-tables" class="nav-link" data-scroll-target="#creating-tables">Creating tables</a></li>
-  <li><a href="#compound-primary-keys" id="toc-compound-primary-keys" class="nav-link" data-scroll-target="#compound-primary-keys">Compound primary keys</a></li>
-  <li><a href="#transforming-tables" id="toc-transforming-tables" class="nav-link" data-scroll-target="#transforming-tables">Transforming tables</a></li>
-  </ul></li>
-  <li><a href="#manipulating-data" id="toc-manipulating-data" class="nav-link" data-scroll-target="#manipulating-data">Manipulating data</a>
-  <ul class="collapse">
-  <li><a href="#insert" id="toc-insert" class="nav-link" data-scroll-target="#insert">.insert()</a></li>
-  <li><a href="#square-bracket-search" id="toc-square-bracket-search" class="nav-link" data-scroll-target="#square-bracket-search">Square bracket search []</a></li>
-  <li><a href="#parentheses-search" id="toc-parentheses-search" class="nav-link" data-scroll-target="#parentheses-search">Parentheses search ()</a></li>
-  <li><a href="#update" id="toc-update" class="nav-link" data-scroll-target="#update">.update()</a></li>
-  <li><a href="#delete" id="toc-delete" class="nav-link" data-scroll-target="#delete">.delete()</a></li>
-  <li><a href="#in-keyword" id="toc-in-keyword" class="nav-link" data-scroll-target="#in-keyword"><code>in</code> keyword</a></li>
-  <li><a href="#xtra" id="toc-xtra" class="nav-link" data-scroll-target="#xtra">.xtra()</a></li>
-  </ul></li>
-  <li><a href="#sql-first-design" id="toc-sql-first-design" class="nav-link" data-scroll-target="#sql-first-design">SQL-first design</a></li>
-  <li><a href="#implementations" id="toc-implementations" class="nav-link" data-scroll-target="#implementations">Implementations</a>
-  <ul class="collapse">
-  <li><a href="#implementing-minidataapi-for-a-new-datastore" id="toc-implementing-minidataapi-for-a-new-datastore" class="nav-link" data-scroll-target="#implementing-minidataapi-for-a-new-datastore">Implementing MiniDataAPI for a new datastore</a></li>
-  <li><a href="#implementations-1" id="toc-implementations-1" class="nav-link" data-scroll-target="#implementations-1">Implementations</a></li>
-  </ul></li>
-  </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/AnswerDotAI/fasthtml/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div><div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="minidataapi.html.md"><i class="bi bi-file-code"></i>Markdown</a></li></ul></div></nav>
-    </div>
-<!-- main -->
-<main class="content" id="quarto-document-content">
-
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../explains/index.html">Explanations</a></li><li class="breadcrumb-item"><a href="../explains/minidataapi.html">MiniDataAPI Spec</a></li></ol></nav>
-<div class="quarto-title">
-<h1 class="title">MiniDataAPI Spec</h1>
-</div>
-
-
-
-<div class="quarto-title-meta">
-
-    
-  
-    
-  </div>
-  
-
-
-</header>
-
-
-<!-- WARNING: THIS FILE WAS AUTOGENERATED! DO NOT EDIT! -->
-<p>The <code>MiniDataAPI</code> is a persistence API specification that designed to be small and relatively easy to implement across a wide range of datastores. While early implementations have been SQL-based, the specification can be quickly implemented in key/value stores, document databases, and more.</p>
-<div class="callout callout-style-default callout-warning callout-titled" title="Work in Progress">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Work in Progress
-</div>
-</div>
-<div class="callout-body-container callout-body">
+<body>
+<header class="site-header"><a href="../index.html"><img class="site-logo" src="../logo.svg" alt="python-fasthtml"></a><details class="header-nav" open><summary>Menu</summary><nav aria-label="Primary"><ul><li><a href="https://fastht.ml">Home</a></li><li><a href="https://fastht.ml/about">Learn</a></li></ul></nav></details><div class="site-tools"><a href="https://github.com/answerdotai/fasthtml" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://x.com/answerdotai" aria-label="Fast.ai Twitter" title="Fast.ai Twitter"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a><pagefind-modal-trigger compact></pagefind-modal-trigger></div></header><div class="page-layout"><details class="site-nav" open><summary>Site navigation</summary><nav aria-label="Site"><ul><li><a href="../index.html">FastHTML</a></li><li><details open><summary><a href="../tutorials/index.html">Tutorials</a></summary><ul><li><a href="../tutorials/by_example.html">FastHTML By Example</a></li><li><a href="../tutorials/quickstart_for_web_devs.html">Web Devs Quickstart</a></li><li><a href="../tutorials/e2e.html">JS App Walkthrough</a></li><li><a href="../tutorials/jupyter_and_fasthtml.html">Using Jupyter to write FastHTML</a></li></ul></details></li><li><details open><summary><a href="index.html">Explanations</a></summary><ul><li><a href="explaining_xt_components.html">**FT** Components</a></li><li><a href="background_tasks.html">Background Tasks</a></li><li><a href="faq.html">FAQ</a></li><li><a href="minidataapi.html" aria-current="page">MiniDataAPI Spec</a></li><li><a href="oauth.html">OAuth</a></li><li><a href="routes.html">Routes</a></li><li><a href="stripe.html">Stripe</a></li><li><a href="websockets.html">WebSockets</a></li></ul></details></li><li><details open><summary><a href="../ref/index.html">Reference</a></summary><ul><li><a href="../ref/concise_guide.html">Concise reference</a></li><li><a href="../ref/handlers.html">Handling handlers</a></li><li><a href="../ref/defining_xt_component.html">Custom Components</a></li><li><a href="../ref/best_practice.html">FastHTML Best Practices</a></li><li><a href="../ref/live_reload.html">Live Reloading</a></li><li><a href="../ref/response_types.html">Response Types</a></li></ul></details></li><li><details open><summary><a href="../api/index.html">API</a></summary><ul><li><a href="../api/core.html">Core</a></li><li><a href="../api/components.html">Components</a></li><li><a href="../api/xtend.html">Component extensions</a></li><li><a href="../api/js.html">Javascript examples</a></li><li><a href="../api/pico.html">Pico.css components</a></li><li><a href="../api/svg.html">SVG</a></li><li><a href="../api/jupyter.html">Jupyter compatibility</a></li><li><a href="../api/oauth.html">OAuth</a></li><li><a href="../api/cli.html">Command Line Tools</a></li><li><a href="../api/authmw.html">Basic Auth Middleware</a></li><li><a href="../api/fastapp.html">FastApp</a></li><li><a href="../api/proxy.html">Proxy</a></li><li><a href="../api/toaster.html">Toaster</a></li><li><a href="../api/vite.html">Vite</a></li></ul></details></li><li><details open><summary>unpublished</summary><ul><li><a href="../unpublished/tutorial_for_web_devs.html">BYO Blog</a></li></ul></details></li></ul></nav></details><aside class="page-side"><details open><summary>On this page</summary><nav class="toc" aria-label="On this page"><ol><li><a href="#why">Why?</a><ol><li><a href="#easy-to-learn-quick-to-implement">Easy to learn, quick to implement</a></li><li><a href="#limitations-of-the-minidataapi-specification">Limitations of the MiniDataAPI Specification</a></li><li><a href="#summary-of-the-minidataapi-design">Summary of the MiniDataAPI Design</a></li></ol></li><li><a href="#connectconstruct-the-database">Connect/construct the database</a></li><li><a href="#tables">Tables</a><ol><li><a href="#creating-tables">Creating tables</a></li><li><a href="#compound-primary-keys">Compound primary keys</a></li><li><a href="#transforming-tables">Transforming tables</a></li></ol></li><li><a href="#manipulating-data">Manipulating data</a><ol><li><a href="#insert">.insert()</a></li><li><a href="#square-bracket-search">Square bracket search []</a></li><li><a href="#parentheses-search">Parentheses search ()</a></li><li><a href="#update">.update()</a></li><li><a href="#delete">.delete()</a></li><li><a href="#in-keyword">in keyword</a></li><li><a href="#xtra">.xtra()</a></li></ol></li><li><a href="#sql-first-design">SQL-first design</a></li><li><a href="#implementations">Implementations</a><ol><li><a href="#implementing-minidataapi-for-a-new-datastore">Implementing MiniDataAPI for a new datastore</a></li><li><a href="#implementations-1">Implementations</a></li></ol></li></ol></nav></details><div class="page-actions"><a class="page-markdown" href="minidataapi.md">View as Markdown</a></div></aside><main prose><header class="title-block"><h1>MiniDataAPI Spec</h1></header><p>The <code>MiniDataAPI</code> is a persistence API specification that designed to be small and relatively easy to implement across a wide range of datastores. While early implementations have been SQL-based, the specification can be quickly implemented in key/value stores, document databases, and more.</p>
+<!-- WARNING: THIS FILE WAS AUTOGENERATED! DO NOT EDIT! --><div data-panel="" data-callout="warning" data-disclosure="fixed">
+<header>Work in Progress</header>
 <p>The MiniData API spec is a work in progress, subject to change. While the majority of design is complete, expect there could be breaking changes.</p>
 </div>
-</div>
-<section id="why" class="level2">
-<h2 class="anchored" data-anchor-id="why">Why?</h2>
+<h2 id="why">Why?</h2>
 <p>The MiniDataAPI specification allows us to use the same API for many different database engines. Any application using the MiniDataAPI spec for interacting with its database requires no modification beyond import and configuration changes to switch database engines. For example, to convert an application from Fastlite running SQLite to FastSQL running PostgreSQL, should require only changing these two lines:</p>
 <div class="columns">
-<div class="column" style="border-right: 1px solid #ccc; padding-right: 10px;">
+<div class="column" width="19%" style="border-right: 1px solid #ccc; padding-right: 10px;">
 <p>FastLite version</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastlite <span class="im">import</span> <span class="op">*</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>db <span class="op">=</span> database(<span class="st">'test.db'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div><div class="column" style="padding-left: 10px;">
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">fastlite</span> <span class="hl-keyword">import</span> <span class="hl-operator">*</span>
+<span class="hl-variable">db</span> <span class="hl-operator">=</span> <span class="hl-function">database</span>(<span class="hl-string">'test.db'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+</div>
+<div class="column" width="79%" style="padding-left: 10px;">
 <p>FastSQL version</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastsql <span class="im">import</span> <span class="op">*</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>db <span class="op">=</span> Database(<span class="st">'postgres:...'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">fastsql</span> <span class="hl-keyword">import</span> <span class="hl-operator">*</span>
+<span class="hl-variable">db</span> <span class="hl-operator">=</span> <span class="hl-function">Database</span>(<span class="hl-string">'postgres:...'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 </div>
 <p>As both libraries adhere to the MiniDataAPI specification, the rest of the code in the application should remain the same. The advantage of the MiniDataAPI spec is that it allows people to use whatever datastores they have access to or prefer.</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+<div data-panel="" data-callout="note" data-disclosure="fixed"><header>Note</header>
+<p>Switching databases won't migrate any existing data between databases.</p>
 </div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Switching databases won’t migrate any existing data between databases.</p>
-</div>
-</div>
-<section id="easy-to-learn-quick-to-implement" class="level3">
-<h3 class="anchored" data-anchor-id="easy-to-learn-quick-to-implement">Easy to learn, quick to implement</h3>
+<h3 id="easy-to-learn-quick-to-implement">Easy to learn, quick to implement</h3>
 <p>The MiniDataAPI specification is designed to be easy-to-learn and quick to implement. It focuses on straightforward Create, Read, Update, and Delete (CRUD) operations.</p>
-<p>MiniDataAPI databases aren’t limited to just row-based systems. In fact, the specification is closer in design to a key/value store than a set of records. What’s exciting about this is we can write implementations for tools like Python dict stored as JSON, Redis, and even the venerable ZODB.</p>
-</section>
-<section id="limitations-of-the-minidataapi-specification" class="level3">
-<h3 class="anchored" data-anchor-id="limitations-of-the-minidataapi-specification">Limitations of the MiniDataAPI Specification</h3>
-<blockquote class="blockquote">
-<p>“Mini refers to the lightweightness of specification, not the data.”</p>
+<p>MiniDataAPI databases aren't limited to just row-based systems. In fact, the specification is closer in design to a key/value store than a set of records. What's exciting about this is we can write implementations for tools like Python dict stored as JSON, Redis, and even the venerable ZODB.</p>
+<h3 id="limitations-of-the-minidataapi-specification">Limitations of the MiniDataAPI Specification</h3>
+<blockquote>
+<p>"Mini refers to the lightweightness of specification, not the data."</p>
 <p>– Jeremy Howard</p>
 </blockquote>
 <p>The advantages of the MiniDataAPI come at a cost. The MiniDataAPI specification focuses a very small set of features compared to what can be found in full-fledged ORMs and query languages. It intentionally avoids nuances or sophisticated features.</p>
-<p>This means the specification does not include joins or formal foreign keys. Complex data stored over multiple tables that require joins isn’t handled well. For this kind of scenario it’s probably for the best to use more sophisticated ORMs or even direct database queries.</p>
-</section>
-<section id="summary-of-the-minidataapi-design" class="level3">
-<h3 class="anchored" data-anchor-id="summary-of-the-minidataapi-design">Summary of the MiniDataAPI Design</h3>
+<p>This means the specification does not include joins or formal foreign keys. Complex data stored over multiple tables that require joins isn't handled well. For this kind of scenario it's probably for the best to use more sophisticated ORMs or even direct database queries.</p>
+<h3 id="summary-of-the-minidataapi-design">Summary of the MiniDataAPI Design</h3>
 <ul>
 <li>Easy-to-learn</li>
 <li>Relative quick to implement for new database engines</li>
@@ -528,18 +310,13 @@ Note
 <li>Intentionally small in terms of features: no joins, no foreign keys, no database specific features</li>
 <li>Best for simpler designs, complex architectures will need more sophisticated tools.</li>
 </ul>
-</section>
-</section>
-<section id="connectconstruct-the-database" class="level2">
-<h2 class="anchored" data-anchor-id="connectconstruct-the-database">Connect/construct the database</h2>
-<p>We connect or construct the database by passing in a string connecting to the database endpoint or a filepath representing the database’s location. While this example is for SQLite running in memory, other databases such as PostgreSQL, Redis, MongoDB, might instead use a URI pointing at the database’s filepath or endpoint. The method of connecting to a DB is <em>not</em> part of this API, but part of the underlying library. For instance, for fastlite:</p>
-<div id="1239d3e0" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fastlite <span class="im">import</span> <span class="op">*</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="2b4320f0" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>db <span class="op">=</span> database(<span class="st">':memory:'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Here’s a complete list of the available methods in the API, all documented below (assuming <code>db</code> is a database and <code>t</code> is a table):</p>
+<h2 id="connectconstruct-the-database">Connect/construct the database</h2>
+<p>We connect or construct the database by passing in a string connecting to the database endpoint or a filepath representing the database's location. While this example is for SQLite running in memory, other databases such as PostgreSQL, Redis, MongoDB, might instead use a URI pointing at the database's filepath or endpoint. The method of connecting to a DB is <em>not</em> part of this API, but part of the underlying library. For instance, for fastlite:</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">fastlite</span> <span class="hl-keyword">import</span> <span class="hl-operator">*</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">db</span> <span class="hl-operator">=</span> <span class="hl-function">database</span>(<span class="hl-string">':memory:'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>Here's a complete list of the available methods in the API, all documented below (assuming <code>db</code> is a database and <code>t</code> is a table):</p>
 <ul>
 <li><code>db.create</code></li>
 <li><code>t.insert</code></li>
@@ -549,856 +326,401 @@ Note
 <li><code>t(...)</code></li>
 <li><code>t.xtra</code></li>
 </ul>
-</section>
-<section id="tables" class="level2">
-<h2 class="anchored" data-anchor-id="tables">Tables</h2>
+<h2 id="tables">Tables</h2>
 <p>For the sake of expediency, this document uses a SQL example. However, tables can represent anything, not just the fundamental construct of a SQL databases. They might represent keys within a key/value structure or files on a hard-drive.</p>
-<section id="creating-tables" class="level3">
-<h3 class="anchored" data-anchor-id="creating-tables">Creating tables</h3>
+<h3 id="creating-tables">Creating tables</h3>
 <p>We use a <code>create()</code> method attached to <code>Database</code> object (<code>db</code> in our example) to create the tables.</p>
-<div id="e81d29df" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> User: name:<span class="bu">str</span><span class="op">;</span> email: <span class="bu">str</span><span class="op">;</span> year_started:<span class="bu">int</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>users <span class="op">=</span> db.create(User, pk<span class="op">=</span><span class="st">'name'</span>)</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>users</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>&lt;Table user (name, email, year_started)&gt;</code></pre>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">User</span>: <span class="hl-variable">name</span>:<span class="hl-type">str</span>; <span class="hl-variable">email</span>: <span class="hl-type">str</span>; <span class="hl-variable">year_started</span>:<span class="hl-type">int</span>
+<span class="hl-variable">users</span> <span class="hl-operator">=</span> <span class="hl-variable">db</span>.<span class="hl-property">create</span>(<span class="hl-constructor">User</span>, <span class="hl-variable">pk</span><span class="hl-operator">=</span><span class="hl-string">'name'</span>)
+<span class="hl-variable">users</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">&lt;Table user (name, email, year_started)&gt;
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-</div>
-<div id="c355cd28" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> User: name:<span class="bu">str</span><span class="op">;</span> email: <span class="bu">str</span><span class="op">;</span> year_started:<span class="bu">int</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>users <span class="op">=</span> db.create(User, pk<span class="op">=</span><span class="st">'name'</span>)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>users</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>&lt;Table user (name, email, year_started)&gt;</code></pre>
-</div>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">User</span>: <span class="hl-variable">name</span>:<span class="hl-type">str</span>; <span class="hl-variable">email</span>: <span class="hl-type">str</span>; <span class="hl-variable">year_started</span>:<span class="hl-type">int</span>
+<span class="hl-variable">users</span> <span class="hl-operator">=</span> <span class="hl-variable">db</span>.<span class="hl-property">create</span>(<span class="hl-constructor">User</span>, <span class="hl-variable">pk</span><span class="hl-operator">=</span><span class="hl-string">'name'</span>)
+<span class="hl-variable">users</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">&lt;Table user (name, email, year_started)&gt;
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>If no <code>pk</code> is provided, <code>id</code> is assumed to be the primary key. Regardless of whether you mark a class as a dataclass or not, it will be turned into one – specifically into a <a href="https://fastcore.fast.ai/xtras.html#flexiclass"><code>flexiclass</code></a>.</p>
-<div id="3e0b602b" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Todo: <span class="bu">id</span>: <span class="bu">int</span><span class="op">;</span> title: <span class="bu">str</span><span class="op">;</span> detail: <span class="bu">str</span><span class="op">;</span> status: <span class="bu">str</span><span class="op">;</span> name: <span class="bu">str</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>todos <span class="op">=</span> db.create(Todo) </span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>todos</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>&lt;Table todo (id, title, detail, status, name)&gt;</code></pre>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">dataclass</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">Todo</span>: <span class="hl-variable">id</span>: <span class="hl-type">int</span>; <span class="hl-variable">title</span>: <span class="hl-type">str</span>; <span class="hl-variable">detail</span>: <span class="hl-type">str</span>; <span class="hl-variable">status</span>: <span class="hl-type">str</span>; <span class="hl-variable">name</span>: <span class="hl-type">str</span>
+<span class="hl-variable">todos</span> <span class="hl-operator">=</span> <span class="hl-variable">db</span>.<span class="hl-property">create</span>(<span class="hl-constructor">Todo</span>) 
+<span class="hl-variable">todos</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">&lt;Table todo (id, title, detail, status, name)&gt;
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
+<h3 id="compound-primary-keys">Compound primary keys</h3>
+<p>The MiniData API spec supports compound primary keys, where more than one column is used to identify records. We'll also use this example to demonstrate creating a table using a dict of keyword arguments.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">Publication</span>: <span class="hl-variable">authors</span>: <span class="hl-type">str</span>; <span class="hl-variable">year</span>: <span class="hl-type">int</span>; <span class="hl-variable">title</span>: <span class="hl-type">str</span>
+<span class="hl-variable">publications</span> <span class="hl-operator">=</span> <span class="hl-variable">db</span>.<span class="hl-property">create</span>(<span class="hl-constructor">Publication</span>, <span class="hl-variable">pk</span><span class="hl-operator">=</span>(<span class="hl-string">'authors'</span>, <span class="hl-string">'year'</span>))
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<h3 id="transforming-tables">Transforming tables</h3>
+<p>Depending on the database type, this method can include transforms - the ability to modify the tables. Let's go ahead and add a password field for our table called <code>pwd</code>.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">User</span>: <span class="hl-variable">name</span>:<span class="hl-type">str</span>; <span class="hl-variable">email</span>: <span class="hl-type">str</span>; <span class="hl-variable">year_started</span>:<span class="hl-type">int</span>; <span class="hl-variable">pwd</span>:<span class="hl-type">str</span>
+<span class="hl-variable">users</span> <span class="hl-operator">=</span> <span class="hl-variable">db</span>.<span class="hl-property">create</span>(<span class="hl-constructor">User</span>, <span class="hl-variable">pk</span><span class="hl-operator">=</span><span class="hl-string">'name'</span>, <span class="hl-variable">transform</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
+<span class="hl-variable">users</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">&lt;Table user (name, email, year_started, pwd)&gt;
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-</section>
-<section id="compound-primary-keys" class="level3">
-<h3 class="anchored" data-anchor-id="compound-primary-keys">Compound primary keys</h3>
-<p>The MiniData API spec supports compound primary keys, where more than one column is used to identify records. We’ll also use this example to demonstrate creating a table using a dict of keyword arguments.</p>
-<div id="36dcc327" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Publication: authors: <span class="bu">str</span><span class="op">;</span> year: <span class="bu">int</span><span class="op">;</span> title: <span class="bu">str</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>publications <span class="op">=</span> db.create(Publication, pk<span class="op">=</span>(<span class="st">'authors'</span>, <span class="st">'year'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="transforming-tables" class="level3">
-<h3 class="anchored" data-anchor-id="transforming-tables">Transforming tables</h3>
-<p>Depending on the database type, this method can include transforms - the ability to modify the tables. Let’s go ahead and add a password field for our table called <code>pwd</code>.</p>
-<div id="ae237e42" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> User: name:<span class="bu">str</span><span class="op">;</span> email: <span class="bu">str</span><span class="op">;</span> year_started:<span class="bu">int</span><span class="op">;</span> pwd:<span class="bu">str</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>users <span class="op">=</span> db.create(User, pk<span class="op">=</span><span class="st">'name'</span>, transform<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>users</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>&lt;Table user (name, email, year_started, pwd)&gt;</code></pre>
-</div>
-</div>
-</section>
-</section>
-<section id="manipulating-data" class="level2">
-<h2 class="anchored" data-anchor-id="manipulating-data">Manipulating data</h2>
+<h2 id="manipulating-data">Manipulating data</h2>
 <p>The specification is designed to provide as straightforward CRUD API (Create, Read, Update, and Delete) as possible. Additional features like joins are out of scope.</p>
-<section id="insert" class="level3">
-<h3 class="anchored" data-anchor-id="insert">.insert()</h3>
+<h3 id="insert">.insert()</h3>
 <p>Add a new record to the database. We want to support as many types as possible, for now we have tests for Python classes, dataclasses, and dicts. Returns an instance of the new record.</p>
-<p>Here’s how to add a record using a Python class:</p>
-<div id="22b0fc47" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>users.insert(User(name<span class="op">=</span><span class="st">'Braden'</span>, email<span class="op">=</span><span class="st">'b@example.com'</span>, year_started<span class="op">=</span><span class="dv">2018</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>User(name='Braden', email='b@example.com', year_started=2018, pwd=None)</code></pre>
-</div>
+<p>Here's how to add a record using a Python class:</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">users</span>.<span class="hl-property">insert</span>(<span class="hl-function">User</span>(<span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">'Braden'</span>, <span class="hl-variable">email</span><span class="hl-operator">=</span><span class="hl-string">'b@example.com'</span>, <span class="hl-variable">year_started</span><span class="hl-operator">=</span><span class="hl-number">2018</span>))
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">User(name='Braden', email='b@example.com', year_started=2018, pwd=None)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>We can also use keyword arguments directly:</p>
-<div id="19e4524e" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>users.insert(name<span class="op">=</span><span class="st">'Alma'</span>, email<span class="op">=</span><span class="st">'a@example.com'</span>, year_started<span class="op">=</span><span class="dv">2019</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>User(name='Alma', email='a@example.com', year_started=2019, pwd=None)</code></pre>
-</div>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">users</span>.<span class="hl-property">insert</span>(<span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">'Alma'</span>, <span class="hl-variable">email</span><span class="hl-operator">=</span><span class="hl-string">'a@example.com'</span>, <span class="hl-variable">year_started</span><span class="hl-operator">=</span><span class="hl-number">2019</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">User(name='Alma', email='a@example.com', year_started=2019, pwd=None)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>And now Charlie gets added via a Python dict.</p>
-<div id="46d30736" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>users.insert({<span class="st">'name'</span>: <span class="st">'Charlie'</span>, <span class="st">'email'</span>: <span class="st">'c@example.com'</span>, <span class="st">'year_started'</span>: <span class="dv">2018</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>User(name='Charlie', email='c@example.com', year_started=2018, pwd=None)</code></pre>
-</div>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">users</span>.<span class="hl-property">insert</span>({<span class="hl-string">'name'</span>: <span class="hl-string">'Charlie'</span>, <span class="hl-string">'email'</span>: <span class="hl-string">'c@example.com'</span>, <span class="hl-string">'year_started'</span>: <span class="hl-number">2018</span>})
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">User(name='Charlie', email='c@example.com', year_started=2018, pwd=None)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>And now TODOs. Note that the inserted row is returned:</p>
-<div id="d3d4e7c6" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>todos.insert(Todo(title<span class="op">=</span><span class="st">'Write MiniDataAPI spec'</span>, status<span class="op">=</span><span class="st">'open'</span>, name<span class="op">=</span><span class="st">'Braden'</span>))</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>todos.insert(title<span class="op">=</span><span class="st">'Implement SSE in FastHTML'</span>, status<span class="op">=</span><span class="st">'open'</span>, name<span class="op">=</span><span class="st">'Alma'</span>)</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>todo <span class="op">=</span> todos.insert(<span class="bu">dict</span>(title<span class="op">=</span><span class="st">'Finish development of FastHTML'</span>, status<span class="op">=</span><span class="st">'closed'</span>, name<span class="op">=</span><span class="st">'Charlie'</span>))</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>todo</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>Todo(id=3, title='Finish development of FastHTML', detail=None, status='closed', name='Charlie')</code></pre>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">todos</span>.<span class="hl-property">insert</span>(<span class="hl-function">Todo</span>(<span class="hl-variable">title</span><span class="hl-operator">=</span><span class="hl-string">'Write MiniDataAPI spec'</span>, <span class="hl-variable">status</span><span class="hl-operator">=</span><span class="hl-string">'open'</span>, <span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">'Braden'</span>))
+<span class="hl-variable">todos</span>.<span class="hl-property">insert</span>(<span class="hl-variable">title</span><span class="hl-operator">=</span><span class="hl-string">'Implement SSE in FastHTML'</span>, <span class="hl-variable">status</span><span class="hl-operator">=</span><span class="hl-string">'open'</span>, <span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">'Alma'</span>)
+<span class="hl-variable">todo</span> <span class="hl-operator">=</span> <span class="hl-variable">todos</span>.<span class="hl-property">insert</span>(<span class="hl-function-builtin">dict</span>(<span class="hl-variable">title</span><span class="hl-operator">=</span><span class="hl-string">'Finish development of FastHTML'</span>, <span class="hl-variable">status</span><span class="hl-operator">=</span><span class="hl-string">'closed'</span>, <span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">'Charlie'</span>))
+<span class="hl-variable">todo</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">Todo(id=3, title='Finish development of FastHTML', detail=None, status='closed', name='Charlie')
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
+<p>Let's do the same with the <code>Publications</code> table.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">publications</span>.<span class="hl-property">insert</span>(<span class="hl-function">Publication</span>(<span class="hl-variable">authors</span><span class="hl-operator">=</span><span class="hl-string">'Alma'</span>, <span class="hl-variable">year</span><span class="hl-operator">=</span><span class="hl-number">2019</span>, <span class="hl-variable">title</span><span class="hl-operator">=</span><span class="hl-string">'FastHTML'</span>))
+<span class="hl-variable">publications</span>.<span class="hl-property">insert</span>(<span class="hl-variable">authors</span><span class="hl-operator">=</span><span class="hl-string">'Alma'</span>, <span class="hl-variable">year</span><span class="hl-operator">=</span><span class="hl-number">2030</span>, <span class="hl-variable">title</span><span class="hl-operator">=</span><span class="hl-string">'FastHTML and beyond'</span>)
+<span class="hl-variable">publication</span><span class="hl-operator">=</span> <span class="hl-variable">publications</span>.<span class="hl-property">insert</span>((<span class="hl-function-builtin">dict</span>(<span class="hl-variable">authors</span><span class="hl-operator">=</span><span class="hl-string">'Alma'</span>, <span class="hl-variable">year</span><span class="hl-operator">=</span><span class="hl-number">2035</span>, <span class="hl-variable">title</span><span class="hl-operator">=</span><span class="hl-string">'FastHTML, the early years'</span>)))
+<span class="hl-variable">publication</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">Publication(authors='Alma', year=2035, title='FastHTML, the early years')
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-<p>Let’s do the same with the <code>Publications</code> table.</p>
-<div id="821d257c" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>publications.insert(Publication(authors<span class="op">=</span><span class="st">'Alma'</span>, year<span class="op">=</span><span class="dv">2019</span>, title<span class="op">=</span><span class="st">'FastHTML'</span>))</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>publications.insert(authors<span class="op">=</span><span class="st">'Alma'</span>, year<span class="op">=</span><span class="dv">2030</span>, title<span class="op">=</span><span class="st">'FastHTML and beyond'</span>)</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>publication<span class="op">=</span> publications.insert((<span class="bu">dict</span>(authors<span class="op">=</span><span class="st">'Alma'</span>, year<span class="op">=</span><span class="dv">2035</span>, title<span class="op">=</span><span class="st">'FastHTML, the early years'</span>)))</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>publication</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>Publication(authors='Alma', year=2035, title='FastHTML, the early years')</code></pre>
+<h3 id="square-bracket-search">Square bracket search []</h3>
+<p>Get a single record by entering a primary key into a table object within square brackets. Let's see if we can find Alma.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">user</span> <span class="hl-operator">=</span> <span class="hl-variable">users</span>[<span class="hl-string">'Alma'</span>]
+<span class="hl-variable">user</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">User(name='Alma', email='a@example.com', year_started=2019, pwd=None)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
+<p>If no record is found, a <code>NotFoundError</code> error is raised. Here we look for David, who hasn't yet been added to our users table.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">try</span>: <span class="hl-variable">users</span>[<span class="hl-string">'David'</span>]
+<span class="hl-keyword">except</span> <span class="hl-constructor">NotFoundError</span>: <span class="hl-function-builtin">print</span>(<span class="hl-string">f'User not found'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">User not found
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-</section>
-<section id="square-bracket-search" class="level3">
-<h3 class="anchored" data-anchor-id="square-bracket-search">Square bracket search []</h3>
-<p>Get a single record by entering a primary key into a table object within square brackets. Let’s see if we can find Alma.</p>
-<div id="78eaaf7d" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>user <span class="op">=</span> users[<span class="st">'Alma'</span>]</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>user</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>User(name='Alma', email='a@example.com', year_started=2019, pwd=None)</code></pre>
-</div>
-</div>
-<p>If no record is found, a <code>NotFoundError</code> error is raised. Here we look for David, who hasn’t yet been added to our users table.</p>
-<div id="41ffde99" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>: users[<span class="st">'David'</span>]</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> NotFoundError: <span class="bu">print</span>(<span class="ss">f'User not found'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>User not found</code></pre>
-</div>
-</div>
-<p>Here’s a demonstration of a ticket search, demonstrating how this works with non-string primary keys.</p>
-<div id="24fcd2fc" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>todos[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>Todo(id=1, title='Write MiniDataAPI spec', detail=None, status='open', name='Braden')</code></pre>
-</div>
+<p>Here's a demonstration of a ticket search, demonstrating how this works with non-string primary keys.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">todos</span>[<span class="hl-number">1</span>]
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">Todo(id=1, title='Write MiniDataAPI spec', detail=None, status='open', name='Braden')
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>Compound primary keys can be supplied in lists or tuples, in the order they were defined. In this case it is the <code>authors</code> and <code>year</code> columns.</p>
-<p>Here’s a query by compound primary key done with a <code>list</code>:</p>
-<div id="b31b2c6b" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>publications[[<span class="st">'Alma'</span>, <span class="dv">2019</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>Publication(authors='Alma', year=2019, title='FastHTML')</code></pre>
+<p>Here's a query by compound primary key done with a <code>list</code>:</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">publications</span>[[<span class="hl-string">'Alma'</span>, <span class="hl-number">2019</span>]]
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">Publication(authors='Alma', year=2019, title='FastHTML')
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
+<p>Here's the same query done directly with index args.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">publications</span>[<span class="hl-string">'Alma'</span>, <span class="hl-number">2030</span>]
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">Publication(authors='Alma', year=2030, title='FastHTML and beyond')
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-<p>Here’s the same query done directly with index args.</p>
-<div id="ad0185f7" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>publications[<span class="st">'Alma'</span>, <span class="dv">2030</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>Publication(authors='Alma', year=2030, title='FastHTML and beyond')</code></pre>
-</div>
-</div>
-</section>
-<section id="parentheses-search" class="level3">
-<h3 class="anchored" data-anchor-id="parentheses-search">Parentheses search ()</h3>
+<h3 id="parentheses-search">Parentheses search ()</h3>
 <p>Get zero to many records by entering values with parentheses searches. If nothing is in the parentheses, then everything is returned.</p>
-<div id="97cd03d5" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>users()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>[User(name='Braden', email='b@example.com', year_started=2018, pwd=None),
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-function">users</span>()
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">[User(name='Braden', email='b@example.com', year_started=2018, pwd=None),
  User(name='Alma', email='a@example.com', year_started=2019, pwd=None),
- User(name='Charlie', email='c@example.com', year_started=2018, pwd=None)]</code></pre>
-</div>
+ User(name='Charlie', email='c@example.com', year_started=2018, pwd=None)]
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>We can order the results.</p>
-<div id="66108fe9" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>users(order_by<span class="op">=</span><span class="st">'name'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>[User(name='Alma', email='a@example.com', year_started=2019, pwd=None),
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-function">users</span>(<span class="hl-variable">order_by</span><span class="hl-operator">=</span><span class="hl-string">'name'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">[User(name='Alma', email='a@example.com', year_started=2019, pwd=None),
  User(name='Braden', email='b@example.com', year_started=2018, pwd=None),
- User(name='Charlie', email='c@example.com', year_started=2018, pwd=None)]</code></pre>
-</div>
+ User(name='Charlie', email='c@example.com', year_started=2018, pwd=None)]
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>We can filter on the results:</p>
-<div id="8cc05c52" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>users(where<span class="op">=</span><span class="st">"name='Alma'"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>[User(name='Alma', email='a@example.com', year_started=2019, pwd=None)]</code></pre>
-</div>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-function">users</span>(<span class="hl-variable">where</span><span class="hl-operator">=</span><span class="hl-string">"name='Alma'"</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">[User(name='Alma', email='a@example.com', year_started=2019, pwd=None)]
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>Generally you probably want to use placeholders, to avoid SQL injection attacks:</p>
-<div id="bace3cf3" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>users(<span class="st">"name=?"</span>, (<span class="st">'Alma'</span>,))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>[User(name='Alma', email='a@example.com', year_started=2019, pwd=None)]</code></pre>
-</div>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-function">users</span>(<span class="hl-string">"name=?"</span>, (<span class="hl-string">'Alma'</span>,))
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">[User(name='Alma', email='a@example.com', year_started=2019, pwd=None)]
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>We can limit results with the <code>limit</code> keyword:</p>
-<div id="62c1a6ea" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>users(limit<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>[User(name='Braden', email='b@example.com', year_started=2018, pwd=None)]</code></pre>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-function">users</span>(<span class="hl-variable">limit</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">[User(name='Braden', email='b@example.com', year_started=2018, pwd=None)]
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
+<p>If we're using the <code>limit</code> keyword, we can also use the <code>offset</code> keyword to start the query later.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-function">users</span>(<span class="hl-variable">limit</span><span class="hl-operator">=</span><span class="hl-number">5</span>, <span class="hl-variable">offset</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">[User(name='Alma', email='a@example.com', year_started=2019, pwd=None),
+ User(name='Charlie', email='c@example.com', year_started=2018, pwd=None)]
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-<p>If we’re using the <code>limit</code> keyword, we can also use the <code>offset</code> keyword to start the query later.</p>
-<div id="3c838321" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>users(limit<span class="op">=</span><span class="dv">5</span>, offset<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>[User(name='Alma', email='a@example.com', year_started=2019, pwd=None),
- User(name='Charlie', email='c@example.com', year_started=2018, pwd=None)]</code></pre>
-</div>
-</div>
-</section>
-<section id="update" class="level3">
-<h3 class="anchored" data-anchor-id="update">.update()</h3>
+<h3 id="update">.update()</h3>
 <p>Update an existing record of the database. Must accept Python dict, dataclasses, and standard classes. Uses the primary key for identifying the record to be changed. Returns an instance of the updated record.</p>
-<p>Here’s with a normal Python class:</p>
-<div id="cd57f558" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>user</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>User(name='Alma', email='a@example.com', year_started=2019, pwd=None)</code></pre>
+<p>Here's with a normal Python class:</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">user</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">User(name='Alma', email='a@example.com', year_started=2019, pwd=None)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-</div>
-<div id="414aeb8b" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>user.year_started <span class="op">=</span> <span class="dv">2099</span></span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>users.update(user)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>User(name='Alma', email='a@example.com', year_started=2099, pwd=None)</code></pre>
-</div>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">user</span>.<span class="hl-property">year_started</span> <span class="hl-operator">=</span> <span class="hl-number">2099</span>
+<span class="hl-variable">users</span>.<span class="hl-property">update</span>(<span class="hl-variable">user</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">User(name='Alma', email='a@example.com', year_started=2099, pwd=None)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>Or use a dict:</p>
-<div id="19164df4" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>users.update(<span class="bu">dict</span>(name<span class="op">=</span><span class="st">'Alma'</span>, year_started<span class="op">=</span><span class="dv">2199</span>, email<span class="op">=</span><span class="st">'a@example.com'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>User(name='Alma', email='a@example.com', year_started=2199, pwd=None)</code></pre>
-</div>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">users</span>.<span class="hl-property">update</span>(<span class="hl-function-builtin">dict</span>(<span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">'Alma'</span>, <span class="hl-variable">year_started</span><span class="hl-operator">=</span><span class="hl-number">2199</span>, <span class="hl-variable">email</span><span class="hl-operator">=</span><span class="hl-string">'a@example.com'</span>))
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">User(name='Alma', email='a@example.com', year_started=2199, pwd=None)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>Or use kwargs:</p>
-<div id="8479abec" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>users.update(name<span class="op">=</span><span class="st">'Alma'</span>, year_started<span class="op">=</span><span class="dv">2149</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>User(name='Alma', email='a@example.com', year_started=2149, pwd=None)</code></pre>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">users</span>.<span class="hl-property">update</span>(<span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">'Alma'</span>, <span class="hl-variable">year_started</span><span class="hl-operator">=</span><span class="hl-number">2149</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">User(name='Alma', email='a@example.com', year_started=2149, pwd=None)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
+<p>If the primary key doesn't match a record, raise a <code>NotFoundError</code>.</p>
+<p>John hasn't started with us yet so doesn't get the chance yet to travel in time.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">try</span>: <span class="hl-variable">users</span>.<span class="hl-property">update</span>(<span class="hl-function">User</span>(<span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">'John'</span>, <span class="hl-variable">year_started</span><span class="hl-operator">=</span><span class="hl-number">2024</span>, <span class="hl-variable">email</span><span class="hl-operator">=</span><span class="hl-string">'j@example.com'</span>))
+<span class="hl-keyword">except</span> <span class="hl-constructor">NotFoundError</span>: <span class="hl-function-builtin">print</span>(<span class="hl-string">'User not found'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">User not found
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-<p>If the primary key doesn’t match a record, raise a <code>NotFoundError</code>.</p>
-<p>John hasn’t started with us yet so doesn’t get the chance yet to travel in time.</p>
-<div id="0ab50fcd" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>: users.update(User(name<span class="op">=</span><span class="st">'John'</span>, year_started<span class="op">=</span><span class="dv">2024</span>, email<span class="op">=</span><span class="st">'j@example.com'</span>))</span>
-<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> NotFoundError: <span class="bu">print</span>(<span class="st">'User not found'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>User not found</code></pre>
-</div>
-</div>
-</section>
-<section id="delete" class="level3">
-<h3 class="anchored" data-anchor-id="delete">.delete()</h3>
+<h3 id="delete">.delete()</h3>
 <p>Delete a record of the database. Uses the primary key for identifying the record to be removed. Returns a table object.</p>
 <p>Charlie decides to not travel in time. He exits our little group.</p>
-<div id="670e7621" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>users.delete(<span class="st">'Charlie'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>&lt;Table user (name, email, year_started, pwd)&gt;</code></pre>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">users</span>.<span class="hl-property">delete</span>(<span class="hl-string">'Charlie'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">&lt;Table user (name, email, year_started, pwd)&gt;
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
+<p>If the primary key value can't be found, raises a <code>NotFoundError</code>.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">try</span>: <span class="hl-variable">users</span>.<span class="hl-property">delete</span>(<span class="hl-string">'Charlies'</span>)
+<span class="hl-keyword">except</span> <span class="hl-constructor">NotFoundError</span>: <span class="hl-function-builtin">print</span>(<span class="hl-string">'User not found'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">User not found
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-<p>If the primary key value can’t be found, raises a <code>NotFoundError</code>.</p>
-<div id="8d31871f" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>: users.delete(<span class="st">'Charlies'</span>)</span>
-<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> NotFoundError: <span class="bu">print</span>(<span class="st">'User not found'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>User not found</code></pre>
-</div>
-</div>
-<p>In John’s case, he isn’t time travelling with us yet so can’t be removed.</p>
-<div id="983a9360" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>: users.delete(<span class="st">'John'</span>)</span>
-<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> NotFoundError: <span class="bu">print</span>(<span class="st">'User not found'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>User not found</code></pre>
-</div>
+<p>In John's case, he isn't time travelling with us yet so can't be removed.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">try</span>: <span class="hl-variable">users</span>.<span class="hl-property">delete</span>(<span class="hl-string">'John'</span>)
+<span class="hl-keyword">except</span> <span class="hl-constructor">NotFoundError</span>: <span class="hl-function-builtin">print</span>(<span class="hl-string">'User not found'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">User not found
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>Deleting records with compound primary keys requires providing the entire key.</p>
-<div id="40fe42ce" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>publications.delete([<span class="st">'Alma'</span> , <span class="dv">2035</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>&lt;Table publication (authors, year, title)&gt;</code></pre>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">publications</span>.<span class="hl-property">delete</span>([<span class="hl-string">'Alma'</span> , <span class="hl-number">2035</span>])
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">&lt;Table publication (authors, year, title)&gt;
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-</div>
-</section>
-<section id="in-keyword" class="level3">
-<h3 class="anchored" data-anchor-id="in-keyword"><code>in</code> keyword</h3>
+<h3 id="in-keyword"><code>in</code> keyword</h3>
 <p>Are <code>Alma</code> and <code>John</code> contained <code>in</code> the Users table? Or, to be technically precise, is the item with the specified primary key value <code>in</code> this table?</p>
-<div id="8ecce81e" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="co">'Alma'</span> <span class="kw">in</span> users, <span class="st">'John'</span> <span class="kw">in</span> users</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>(True, False)</code></pre>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-string">'Alma'</span> <span class="hl-operator">in</span> <span class="hl-variable">users</span>, <span class="hl-string">'John'</span> <span class="hl-operator">in</span> <span class="hl-variable">users</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">(True, False)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-</div>
-<p>Also works with compound primary keys, as shown below. You’ll note that the operation can be done with either a <code>list</code> or <code>tuple</code>.</p>
-<div id="fd5286d4" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>[<span class="st">'Alma'</span>, <span class="dv">2019</span>] <span class="kw">in</span>  publications</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>True</code></pre>
-</div>
+<p>Also works with compound primary keys, as shown below. You'll note that the operation can be done with either a <code>list</code> or <code>tuple</code>.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python">[<span class="hl-string">'Alma'</span>, <span class="hl-number">2019</span>] <span class="hl-operator">in</span>  <span class="hl-variable">publications</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">True
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>And now for a <code>False</code> result, where John has no publications.</p>
-<div id="f458c17f" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>(<span class="st">'John'</span>, <span class="dv">1967</span>) <span class="kw">in</span> publications</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>False</code></pre>
+<div class="vm-code" data-lang="python"><pre><code class="language-python">(<span class="hl-string">'John'</span>, <span class="hl-number">1967</span>) <span class="hl-operator">in</span> <span class="hl-variable">publications</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">False
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-</div>
-</section>
-<section id="xtra" class="level3">
-<h3 class="anchored" data-anchor-id="xtra">.xtra()</h3>
-<p>If we set fields within the <code>.xtra</code> function to a particular value, then indexing is also filtered by those. This applies to every database method except for record creation. This makes it easier to limit users (or other objects) access to only things for which they have permission. This is a one-way operation, once set it can’t be undone for a particular table object.</p>
+<h3 id="xtra">.xtra()</h3>
+<p>If we set fields within the <code>.xtra</code> function to a particular value, then indexing is also filtered by those. This applies to every database method except for record creation. This makes it easier to limit users (or other objects) access to only things for which they have permission. This is a one-way operation, once set it can't be undone for a particular table object.</p>
 <p>For example, if we query all our records below without setting values via the <code>.xtra</code> function, we can see todos for everyone. Pay special attention to the <code>id</code> values of all three records, as we are about to filter most of them away.</p>
-<div id="3409f0c4" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>todos()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>[Todo(id=1, title='Write MiniDataAPI spec', detail=None, status='open', name='Braden'),
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-function">todos</span>()
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">[Todo(id=1, title='Write MiniDataAPI spec', detail=None, status='open', name='Braden'),
  Todo(id=2, title='Implement SSE in FastHTML', detail=None, status='open', name='Alma'),
- Todo(id=3, title='Finish development of FastHTML', detail=None, status='closed', name='Charlie')]</code></pre>
+ Todo(id=3, title='Finish development of FastHTML', detail=None, status='closed', name='Charlie')]
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
+<p>Let's use <code>.xtra</code> to constrain results just to Charlie. We set the <code>name</code> field in Todos, but it could be any field defined for this table.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">todos</span>.<span class="hl-property">xtra</span>(<span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">'Charlie'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p>We've now set a field to a value with <code>.xtra</code>, if we loop over all the records again, only those assigned to records with a <code>name</code> of <code>Charlie</code> will be displayed.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-function">todos</span>()
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">[Todo(id=3, title='Finish development of FastHTML', detail=None, status='closed', name='Charlie')]
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-<p>Let’s use <code>.xtra</code> to constrain results just to Charlie. We set the <code>name</code> field in Todos, but it could be any field defined for this table.</p>
-<div id="fbb1d6bd" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>todos.xtra(name<span class="op">=</span><span class="st">'Charlie'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>in</code> keyword is also affected. Only records with a <code>name</code> of Charlie will evaluate to be <code>True</code>. Let's demonstrate by testing it with a Charlie record:</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">ct</span> <span class="hl-operator">=</span> <span class="hl-variable">todos</span>[<span class="hl-number">3</span>]
+<span class="hl-variable">ct</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">Todo(id=3, title='Finish development of FastHTML', detail=None, status='closed', name='Charlie')
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-<p>We’ve now set a field to a value with <code>.xtra</code>, if we loop over all the records again, only those assigned to records with a <code>name</code> of <code>Charlie</code> will be displayed.</p>
-<div id="d0aca049" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a>todos()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>[Todo(id=3, title='Finish development of FastHTML', detail=None, status='closed', name='Charlie')]</code></pre>
-</div>
-</div>
-<p>The <code>in</code> keyword is also affected. Only records with a <code>name</code> of Charlie will evaluate to be <code>True</code>. Let’s demonstrate by testing it with a Charlie record:</p>
-<div id="786246bd" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>ct <span class="op">=</span> todos[<span class="dv">3</span>]</span>
-<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a>ct</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>Todo(id=3, title='Finish development of FastHTML', detail=None, status='closed', name='Charlie')</code></pre>
-</div>
-</div>
-<p>Charlie’s record has an ID of 3. Here we demonstrate that Charlie’s TODO can be found in the list of todos:</p>
-<div id="895c50c4" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>ct.<span class="bu">id</span> <span class="kw">in</span> todos</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>True</code></pre>
-</div>
+<p>Charlie's record has an ID of 3. Here we demonstrate that Charlie's TODO can be found in the list of todos:</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">ct</span>.<span class="hl-property">id</span> <span class="hl-operator">in</span> <span class="hl-variable">todos</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">True
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>If we try <code>in</code> with the other IDs the query fails because the filtering is now set to just records with a name of Charlie.</p>
-<div id="2fab07c4" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb79"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="kw">in</span> todos, <span class="dv">2</span> <span class="kw">in</span> todos</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>(False, False)</code></pre>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-number">1</span> <span class="hl-operator">in</span> <span class="hl-variable">todos</span>, <span class="hl-number">2</span> <span class="hl-operator">in</span> <span class="hl-variable">todos</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">(False, False)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">try</span>: <span class="hl-variable">todos</span>[<span class="hl-number">2</span>]
+<span class="hl-keyword">except</span> <span class="hl-constructor">NotFoundError</span>: <span class="hl-function-builtin">print</span>(<span class="hl-string">'Record not found'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">Record not found
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-<div id="0e30ab6c" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>: todos[<span class="dv">2</span>]</span>
-<span id="cb81-2"><a href="#cb81-2" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> NotFoundError: <span class="bu">print</span>(<span class="st">'Record not found'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Record not found</code></pre>
+<p>We are also constrained by what records we can update. In the following example we try to update a TODO not named 'Charlie'. Because the name is wrong, the <code>.update</code> function will raise a <code>NotFoundError</code>.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">try</span>: <span class="hl-variable">todos</span>.<span class="hl-property">update</span>(<span class="hl-function">Todo</span>(<span class="hl-variable">id</span><span class="hl-operator">=</span><span class="hl-number">1</span>, <span class="hl-variable">title</span><span class="hl-operator">=</span><span class="hl-string">'Finish MiniDataAPI Spec'</span>, <span class="hl-variable">status</span><span class="hl-operator">=</span><span class="hl-string">'closed'</span>, <span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">'Braden'</span>))
+<span class="hl-keyword">except</span> <span class="hl-constructor">NotFoundError</span> <span class="hl-keyword">as</span> <span class="hl-variable">e</span>: <span class="hl-function-builtin">print</span>(<span class="hl-string">'Record not updated'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">Record not updated
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-</div>
-<p>We are also constrained by what records we can update. In the following example we try to update a TODO not named ‘Charlie’. Because the name is wrong, the <code>.update</code> function will raise a <code>NotFoundError</code>.</p>
-<div id="798aa20f" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb83"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>: todos.update(Todo(<span class="bu">id</span><span class="op">=</span><span class="dv">1</span>, title<span class="op">=</span><span class="st">'Finish MiniDataAPI Spec'</span>, status<span class="op">=</span><span class="st">'closed'</span>, name<span class="op">=</span><span class="st">'Braden'</span>))</span>
-<span id="cb83-2"><a href="#cb83-2" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> NotFoundError <span class="im">as</span> e: <span class="bu">print</span>(<span class="st">'Record not updated'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Record not updated</code></pre>
-</div>
-</div>
-<p>Unlike poor Braden, Charlie isn’t filtered out. Let’s update his TODO.</p>
-<div id="3162e71e" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a>todos.update(Todo(<span class="bu">id</span><span class="op">=</span><span class="dv">3</span>, title<span class="op">=</span><span class="st">'Finish development of FastHTML'</span>, detail<span class="op">=</span><span class="va">None</span>, status<span class="op">=</span><span class="st">'closed'</span>, name<span class="op">=</span><span class="st">'Charlie'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>Todo(id=3, title='Finish development of FastHTML', detail=None, status='closed', name='Charlie')</code></pre>
-</div>
+<p>Unlike poor Braden, Charlie isn't filtered out. Let's update his TODO.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">todos</span>.<span class="hl-property">update</span>(<span class="hl-function">Todo</span>(<span class="hl-variable">id</span><span class="hl-operator">=</span><span class="hl-number">3</span>, <span class="hl-variable">title</span><span class="hl-operator">=</span><span class="hl-string">'Finish development of FastHTML'</span>, <span class="hl-variable">detail</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-variable">status</span><span class="hl-operator">=</span><span class="hl-string">'closed'</span>, <span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">'Charlie'</span>))
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">Todo(id=3, title='Finish development of FastHTML', detail=None, status='closed', name='Charlie')
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>Finally, once constrained by <code>.xtra</code>, only records with Charlie as the name can be deleted.</p>
-<div id="1cbd3267" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb87"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb87-1"><a href="#cb87-1" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>: todos.delete(<span class="dv">1</span>)</span>
-<span id="cb87-2"><a href="#cb87-2" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> NotFoundError <span class="im">as</span> e: <span class="bu">print</span>(<span class="st">'Record not updated'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Record not updated</code></pre>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">try</span>: <span class="hl-variable">todos</span>.<span class="hl-property">delete</span>(<span class="hl-number">1</span>)
+<span class="hl-keyword">except</span> <span class="hl-constructor">NotFoundError</span> <span class="hl-keyword">as</span> <span class="hl-variable">e</span>: <span class="hl-function-builtin">print</span>(<span class="hl-string">'Record not updated'</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">Record not updated
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
+<p>Charlie's TODO was to finish development of FastHTML. While the framework will stabilize, like any good project it will see new features added and the odd bug corrected for many years to come. Therefore, Charlie's TODO is nonsensical. Let's delete it.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">todos</span>.<span class="hl-property">delete</span>(<span class="hl-variable">ct</span>.<span class="hl-property">id</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">&lt;Table todo (id, title, detail, status, name)&gt;
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-<p>Charlie’s TODO was to finish development of FastHTML. While the framework will stabilize, like any good project it will see new features added and the odd bug corrected for many years to come. Therefore, Charlie’s TODO is nonsensical. Let’s delete it.</p>
-<div id="7499589e" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb89"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb89-1"><a href="#cb89-1" aria-hidden="true" tabindex="-1"></a>todos.delete(ct.<span class="bu">id</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>&lt;Table todo (id, title, detail, status, name)&gt;</code></pre>
-</div>
-</div>
-<p>When a TODO is inserted, the <code>xtra</code> fields are automatically set. This ensures that we don’t accidentally, for instance, insert items for others users. Note that here we don’t set the <code>name</code> field, but it’s still included in the resultant row:</p>
-<div id="4f0af079" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb91"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb91-1"><a href="#cb91-1" aria-hidden="true" tabindex="-1"></a>ct <span class="op">=</span> todos.insert(Todo(title<span class="op">=</span><span class="st">'Rewrite personal site in FastHTML'</span>, status<span class="op">=</span><span class="st">'open'</span>))</span>
-<span id="cb91-2"><a href="#cb91-2" aria-hidden="true" tabindex="-1"></a>ct</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>Todo(id=3, title='Rewrite personal site in FastHTML', detail=None, status='open', name='Charlie')</code></pre>
-</div>
+<p>When a TODO is inserted, the <code>xtra</code> fields are automatically set. This ensures that we don't accidentally, for instance, insert items for others users. Note that here we don't set the <code>name</code> field, but it's still included in the resultant row:</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">ct</span> <span class="hl-operator">=</span> <span class="hl-variable">todos</span>.<span class="hl-property">insert</span>(<span class="hl-function">Todo</span>(<span class="hl-variable">title</span><span class="hl-operator">=</span><span class="hl-string">'Rewrite personal site in FastHTML'</span>, <span class="hl-variable">status</span><span class="hl-operator">=</span><span class="hl-string">'open'</span>))
+<span class="hl-variable">ct</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">Todo(id=3, title='Rewrite personal site in FastHTML', detail=None, status='open', name='Charlie')
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>If we try to change the username to someone else, the change is ignored, due to <code>xtra</code>:</p>
-<div id="02367983" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb93"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb93-1"><a href="#cb93-1" aria-hidden="true" tabindex="-1"></a>ct.name <span class="op">=</span> <span class="st">'Braden'</span></span>
-<span id="cb93-2"><a href="#cb93-2" aria-hidden="true" tabindex="-1"></a>todos.update(ct)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>Todo(id=3, title='Rewrite personal site in FastHTML', detail=None, status='open', name='Charlie')</code></pre>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">ct</span>.<span class="hl-property">name</span> <span class="hl-operator">=</span> <span class="hl-string">'Braden'</span>
+<span class="hl-variable">todos</span>.<span class="hl-property">update</span>(<span class="hl-variable">ct</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">Todo(id=3, title='Rewrite personal site in FastHTML', detail=None, status='open', name='Charlie')
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-</div>
-</section>
-</section>
-<section id="sql-first-design" class="level2">
-<h2 class="anchored" data-anchor-id="sql-first-design">SQL-first design</h2>
-<div id="371222b4" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb95"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb95-1"><a href="#cb95-1" aria-hidden="true" tabindex="-1"></a>users <span class="op">=</span> <span class="va">None</span></span>
-<span id="cb95-2"><a href="#cb95-2" aria-hidden="true" tabindex="-1"></a>User <span class="op">=</span> <span class="va">None</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div id="1d0fabde" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb96"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a>users <span class="op">=</span> db.t.user</span>
-<span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a>users</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>&lt;Table user (name, email, year_started, pwd)&gt;</code></pre>
-</div>
+<h2 id="sql-first-design">SQL-first design</h2>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">users</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>
+<span class="hl-constructor">User</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">users</span> <span class="hl-operator">=</span> <span class="hl-variable">db</span>.<span class="hl-property">t</span>.<span class="hl-property">user</span>
+<span class="hl-variable">users</span>
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">&lt;Table user (name, email, year_started, pwd)&gt;
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
 <p>(This section needs to be documented properly.)</p>
 <p>From the table objects we can extract a Dataclass version of our tables. Usually this is given an singular uppercase version of our table name, which in this case is <code>User</code>.</p>
-<div id="bae32a82" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb98"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb98-1"><a href="#cb98-1" aria-hidden="true" tabindex="-1"></a>User <span class="op">=</span> users.dataclass()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-constructor">User</span> <span class="hl-operator">=</span> <span class="hl-variable">users</span>.<span class="hl-property">dataclass</span>()
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-function">User</span>(<span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">'Braden'</span>, <span class="hl-variable">email</span><span class="hl-operator">=</span><span class="hl-string">'b@example.com'</span>, <span class="hl-variable">year_started</span><span class="hl-operator">=</span><span class="hl-number">2018</span>)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<div class="output">
+<div class="vm-code" data-lang="output"><pre><code class="language-output">User(name='Braden', email='b@example.com', year_started=2018, pwd=UNSET)
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
 </div>
-<div id="df7a1fae" class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb99"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb99-1"><a href="#cb99-1" aria-hidden="true" tabindex="-1"></a>User(name<span class="op">=</span><span class="st">'Braden'</span>, email<span class="op">=</span><span class="st">'b@example.com'</span>, year_started<span class="op">=</span><span class="dv">2018</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display">
-<pre><code>User(name='Braden', email='b@example.com', year_started=2018, pwd=UNSET)</code></pre>
-</div>
-</div>
-</section>
-<section id="implementations" class="level2">
-<h2 class="anchored" data-anchor-id="implementations">Implementations</h2>
-<section id="implementing-minidataapi-for-a-new-datastore" class="level3">
-<h3 class="anchored" data-anchor-id="implementing-minidataapi-for-a-new-datastore">Implementing MiniDataAPI for a new datastore</h3>
+<h2 id="implementations">Implementations</h2>
+<h3 id="implementing-minidataapi-for-a-new-datastore">Implementing MiniDataAPI for a new datastore</h3>
 <p>For creating new implementations, the code examples in this specification are the test case for the API. New implementations should pass the tests in order to be compliant with the specification.</p>
-</section>
-<section id="implementations-1" class="level3">
-<h3 class="anchored" data-anchor-id="implementations-1">Implementations</h3>
+<h3 id="implementations-1">Implementations</h3>
 <ul>
 <li><a href="https://github.com/AnswerDotAI/fastlite">fastlite</a> - The original implementation, only for Sqlite</li>
 <li><a href="https://github.com/AnswerDotAI/fastsql">fastsql</a> - An SQL database agnostic implementation based on the excellent SQLAlchemy library.</li>
 </ul>
-
-
-</section>
-</section>
-
-</main> <!-- /main -->
-<script type="application/javascript">
-// Fix CommonMark link bug where Quarto JS changes index.html.md to .md
-// Use setTimeout to run after Quarto's JS has finished mangling the href
-document.addEventListener('DOMContentLoaded', function() {
-  setTimeout(function() {
-    document.querySelectorAll('a[data-original-href*="index.html.md"]').forEach(link => {
-      if (link.dataset.originalHref) { link.href = link.dataset.originalHref; }
-    });
-  }, 100);
-});
-</script>
-<script id="quarto-html-after-body" type="application/javascript">
-  window.document.addEventListener("DOMContentLoaded", function (event) {
-    const icon = "";
-    const anchorJS = new window.AnchorJS();
-    anchorJS.options = {
-      placement: 'right',
-      icon: icon
-    };
-    anchorJS.add('.anchored');
-    const isCodeAnnotation = (el) => {
-      for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {                     
-          return true;
-        }
-      }
-      return false;
-    }
-    const onCopySuccess = function(e) {
-      // button target
-      const button = e.trigger;
-      // don't keep focus
-      button.blur();
-      // flash "checked"
-      button.classList.add('code-copy-button-checked');
-      var currentTitle = button.getAttribute("title");
-      button.setAttribute("title", "Copied!");
-      let tooltip;
-      if (window.bootstrap) {
-        button.setAttribute("data-bs-toggle", "tooltip");
-        button.setAttribute("data-bs-placement", "left");
-        button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button, 
-          { trigger: "manual", 
-            customClass: "code-copy-button-tooltip",
-            offset: [0, -8]});
-        tooltip.show();    
-      }
-      setTimeout(function() {
-        if (tooltip) {
-          tooltip.hide();
-          button.removeAttribute("data-bs-title");
-          button.removeAttribute("data-bs-toggle");
-          button.removeAttribute("data-bs-placement");
-        }
-        button.setAttribute("title", currentTitle);
-        button.classList.remove('code-copy-button-checked');
-      }, 1000);
-      // clear code selection
-      e.clearSelection();
-    }
-    const getTextToCopy = function(trigger) {
-      const outerScaffold = trigger.parentElement.cloneNode(true);
-      const codeEl = outerScaffold.querySelector('code');
-      for (const childEl of codeEl.children) {
-        if (isCodeAnnotation(childEl)) {
-          childEl.remove();
-        }
-      }
-      return codeEl.innerText;
-    }
-    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
-      text: getTextToCopy
-    });
-    clipboard.on('success', onCopySuccess);
-    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
-      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
-        text: getTextToCopy,
-        container: window.document.getElementById('quarto-embedded-source-code-modal')
-      });
-      clipboardModal.on('success', onCopySuccess);
-    }
-      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
-      var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/www\.fastht\.ml\/docs");
-      var isInternal = (href) => {
-          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
-      }
-      // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
-      for (var i=0; i<links.length; i++) {
-        const link = links[i];
-        if (!isInternal(link.href)) {
-          // undo the damage that might have been done by quarto-nav.js in the case of
-          // links that we want to consider external
-          if (link.dataset.originalHref !== undefined) {
-            link.href = link.dataset.originalHref;
-          }
-        }
-      }
-    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
-      const config = {
-        allowHTML: true,
-        maxWidth: 500,
-        delay: 100,
-        arrow: false,
-        appendTo: function(el) {
-            return el.parentElement;
-        },
-        interactive: true,
-        interactiveBorder: 10,
-        theme: 'quarto',
-        placement: 'bottom-start',
-      };
-      if (contentFn) {
-        config.content = contentFn;
-      }
-      if (onTriggerFn) {
-        config.onTrigger = onTriggerFn;
-      }
-      if (onUntriggerFn) {
-        config.onUntrigger = onUntriggerFn;
-      }
-      window.tippy(el, config); 
-    }
-    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
-    for (var i=0; i<noterefs.length; i++) {
-      const ref = noterefs[i];
-      tippyHover(ref, function() {
-        // use id or data attribute instead here
-        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
-        try { href = new URL(href).hash; } catch {}
-        const id = href.replace(/^#\/?/, "");
-        const note = window.document.getElementById(id);
-        if (note) {
-          return note.innerHTML;
-        } else {
-          return "";
-        }
-      });
-    }
-    const xrefs = window.document.querySelectorAll('a.quarto-xref');
-    const processXRef = (id, note) => {
-      // Strip column container classes
-      const stripColumnClz = (el) => {
-        el.classList.remove("page-full", "page-columns");
-        if (el.children) {
-          for (const child of el.children) {
-            stripColumnClz(child);
-          }
-        }
-      }
-      stripColumnClz(note)
-      if (id === null || id.startsWith('sec-')) {
-        // Special case sections, only their first couple elements
-        const container = document.createElement("div");
-        if (note.children && note.children.length > 2) {
-          container.appendChild(note.children[0].cloneNode(true));
-          for (let i = 1; i < note.children.length; i++) {
-            const child = note.children[i];
-            if (child.tagName === "P" && child.innerText === "") {
-              continue;
-            } else {
-              container.appendChild(child.cloneNode(true));
-              break;
-            }
-          }
-          if (window.Quarto?.typesetMath) {
-            window.Quarto.typesetMath(container);
-          }
-          return container.innerHTML
-        } else {
-          if (window.Quarto?.typesetMath) {
-            window.Quarto.typesetMath(note);
-          }
-          return note.innerHTML;
-        }
-      } else {
-        // Remove any anchor links if they are present
-        const anchorLink = note.querySelector('a.anchorjs-link');
-        if (anchorLink) {
-          anchorLink.remove();
-        }
-        if (window.Quarto?.typesetMath) {
-          window.Quarto.typesetMath(note);
-        }
-        if (note.classList.contains("callout")) {
-          return note.outerHTML;
-        } else {
-          return note.innerHTML;
-        }
-      }
-    }
-    for (var i=0; i<xrefs.length; i++) {
-      const xref = xrefs[i];
-      tippyHover(xref, undefined, function(instance) {
-        instance.disable();
-        let url = xref.getAttribute('href');
-        let hash = undefined; 
-        if (url.startsWith('#')) {
-          hash = url;
-        } else {
-          try { hash = new URL(url).hash; } catch {}
-        }
-        if (hash) {
-          const id = hash.replace(/^#\/?/, "");
-          const note = window.document.getElementById(id);
-          if (note !== null) {
-            try {
-              const html = processXRef(id, note.cloneNode(true));
-              instance.setContent(html);
-            } finally {
-              instance.enable();
-              instance.show();
-            }
-          } else {
-            // See if we can fetch this
-            fetch(url.split('#')[0])
-            .then(res => res.text())
-            .then(html => {
-              const parser = new DOMParser();
-              const htmlDoc = parser.parseFromString(html, "text/html");
-              const note = htmlDoc.getElementById(id);
-              if (note !== null) {
-                const html = processXRef(id, note);
-                instance.setContent(html);
-              } 
-            }).finally(() => {
-              instance.enable();
-              instance.show();
-            });
-          }
-        } else {
-          // See if we can fetch a full url (with no hash to target)
-          // This is a special case and we should probably do some content thinning / targeting
-          fetch(url)
-          .then(res => res.text())
-          .then(html => {
-            const parser = new DOMParser();
-            const htmlDoc = parser.parseFromString(html, "text/html");
-            const note = htmlDoc.querySelector('main.content');
-            if (note !== null) {
-              // This should only happen for chapter cross references
-              // (since there is no id in the URL)
-              // remove the first header
-              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
-                note.children[0].remove();
-              }
-              const html = processXRef(null, note);
-              instance.setContent(html);
-            } 
-          }).finally(() => {
-            instance.enable();
-            instance.show();
-          });
-        }
-      }, function(instance) {
-      });
-    }
-        let selectedAnnoteEl;
-        const selectorForAnnotation = ( cell, annotation) => {
-          let cellAttr = 'data-code-cell="' + cell + '"';
-          let lineAttr = 'data-code-annotation="' +  annotation + '"';
-          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
-          return selector;
-        }
-        const selectCodeLines = (annoteEl) => {
-          const doc = window.document;
-          const targetCell = annoteEl.getAttribute("data-target-cell");
-          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
-          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
-          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
-          const lineIds = lines.map((line) => {
-            return targetCell + "-" + line;
-          })
-          let top = null;
-          let height = null;
-          let parent = null;
-          if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
-            }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
-            }
-            selectedAnnoteEl = annoteEl;
-          }
-        };
-        const unselectCodeLines = () => {
-          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
-          elementsIds.forEach((elId) => {
-            const div = window.document.getElementById(elId);
-            if (div) {
-              div.remove();
-            }
-          });
-          selectedAnnoteEl = undefined;
-        };
-          // Handle positioning of the toggle
-      window.addEventListener(
-        "resize",
-        throttle(() => {
-          elRect = undefined;
-          if (selectedAnnoteEl) {
-            selectCodeLines(selectedAnnoteEl);
-          }
-        }, 10)
-      );
-      function throttle(fn, ms) {
-      let throttle = false;
-      let timer;
-        return (...args) => {
-          if(!throttle) { // first call gets through
-              fn.apply(this, args);
-              throttle = true;
-          } else { // all the others get throttled
-              if(timer) clearTimeout(timer); // cancel #2
-              timer = setTimeout(() => {
-                fn.apply(this, args);
-                timer = throttle = false;
-              }, ms);
-          }
-        };
-      }
-        // Attach click handler to the DT
-        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
-        for (const annoteDlNode of annoteDls) {
-          annoteDlNode.addEventListener('click', (event) => {
-            const clickedEl = event.target;
-            if (clickedEl !== selectedAnnoteEl) {
-              unselectCodeLines();
-              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
-              if (activeEl) {
-                activeEl.classList.remove('code-annotation-active');
-              }
-              selectCodeLines(clickedEl);
-              clickedEl.classList.add('code-annotation-active');
-            } else {
-              // Unselect the line
-              unselectCodeLines();
-              clickedEl.classList.remove('code-annotation-active');
-            }
-          });
-        }
-    const findCites = (el) => {
-      const parentEl = el.parentElement;
-      if (parentEl) {
-        const cites = parentEl.dataset.cites;
-        if (cites) {
-          return {
-            el,
-            cites: cites.split(' ')
-          };
-        } else {
-          return findCites(el.parentElement)
-        }
-      } else {
-        return undefined;
-      }
-    };
-    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
-    for (var i=0; i<bibliorefs.length; i++) {
-      const ref = bibliorefs[i];
-      const citeInfo = findCites(ref);
-      if (citeInfo) {
-        tippyHover(citeInfo.el, function() {
-          var popup = window.document.createElement('div');
-          citeInfo.cites.forEach(function(cite) {
-            var citeDiv = window.document.createElement('div');
-            citeDiv.classList.add('hanging-indent');
-            citeDiv.classList.add('csl-entry');
-            var biblioDiv = window.document.getElementById('ref-' + cite);
-            if (biblioDiv) {
-              citeDiv.innerHTML = biblioDiv.innerHTML;
-            }
-            popup.appendChild(citeDiv);
-          });
-          return popup.innerHTML;
-        });
-      }
-    }
-  });
-  </script>
-</div> <!-- /content -->
-
-
-
-
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/AnswerDotAI/fasthtml/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+</main></div><pagefind-modal></pagefind-modal>
+</body>
+</html>

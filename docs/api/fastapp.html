@@ -1,0 +1,324 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastApp - python-fasthtml</title>
+<style>
+.tmpl-tok { font-family: monospace; font-size: 0.85em; padding: 0.05em 0.4em; border-radius: 0.5em; border: 1px solid; white-space: nowrap; }
+.tmpl-var { background: light-dark(oklch(0.96 0.06 95), oklch(0.3 0.05 95)); border-color: light-dark(oklch(0.8 0.12 85), oklch(0.55 0.1 85)); }
+.tmpl-sect { background: light-dark(oklch(0.96 0.04 305), oklch(0.3 0.05 305)); border-color: light-dark(oklch(0.75 0.12 305), oklch(0.55 0.12 305)); }
+.tmpl-filled { background: light-dark(oklch(0.95 0.05 155 / 0.6), oklch(0.32 0.05 155 / 0.6)); border-radius: 0.2em; }
+tr.tmpl-row > td { padding: 0.1em 0.4em; border: none; }
+pre code .hl-markup-bold { font-weight: bold; }
+pre code .hl-markup-strikethrough { text-decoration: line-through; }
+pre code .hl-markup-highlight { background: light-dark(oklch(0.93 0.09 95 / 0.7), oklch(0.45 0.08 95 / 0.45)); }
+details > summary { cursor: pointer; font-weight: 600; }
+[data-panel] { margin-block: 1em; padding: 0.75em 1em; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 0.4em; }
+[data-panel] > header, [data-panel] > summary { font-weight: 600; }
+[data-callout] { border-inline-start: 0.3em solid var(--callout-color, #3979c3); }
+[data-callout="tip"] { --callout-color: #28864a; }
+[data-callout="important"] { --callout-color: #8653b8; }
+[data-callout="warning"] { --callout-color: #a87800; }
+[data-callout="caution"] { --callout-color: #c44040; }
+@media (prefers-color-scheme: light) {
+pre code .hl-attribute { color: #795e26; }
+pre code .hl-attribute-builtin { color: #16825d; }
+pre code .hl-boolean { color: #0000ff; }
+pre code .hl-character { color: #c72e0f; }
+pre code .hl-character-special { color: #343434; }
+pre code .hl-comment { color: #008000; }
+pre code .hl-comment-documentation { color: #008000; }
+pre code .hl-comment-error { color: #ff0000; font-weight: bold; }
+pre code .hl-comment-hint { color: #008000; }
+pre code .hl-comment-note { color: #16825d; font-weight: bold; }
+pre code .hl-comment-todo { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-comment-warning { color: #800000; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #0000ff; }
+pre code .hl-constant-macro { color: #16825d; }
+pre code .hl-constructor { color: #0000ff; }
+pre code .hl-constructor-python { color: #16825d; }
+pre code .hl-diff-delta { background-color: #ffcccc; }
+pre code .hl-diff-minus { background-color: #ffa3a3; }
+pre code .hl-diff-plus { background-color: #ebf1dd; }
+pre code .hl-error { color: #ff0000; }
+pre code .hl-function { color: #795e26; }
+pre code .hl-function-builtin { color: #795e26; }
+pre code .hl-function-call { color: #795e26; }
+pre code .hl-function-macro { color: #795e26; }
+pre code .hl-function-method { color: #795e26; }
+pre code .hl-function-method-call { color: #795e26; }
+pre code .hl-highlighted { background-color: #e5e5e5; }
+pre code .hl-keyword { color: #0000ff; }
+pre code .hl-keyword-conditional { color: #af00db; }
+pre code .hl-keyword-conditional-ternary { color: #af00db; }
+pre code .hl-keyword-coroutine { color: #0000ff; }
+pre code .hl-keyword-debug { color: #0000ff; }
+pre code .hl-keyword-directive { color: #0000ff; }
+pre code .hl-keyword-directive-define { color: #0000ff; }
+pre code .hl-keyword-exception { color: #af00db; }
+pre code .hl-keyword-export { color: #0000ff; }
+pre code .hl-keyword-function { color: #0000ff; }
+pre code .hl-keyword-import { color: #af00db; }
+pre code .hl-keyword-modifier { color: #0000ff; }
+pre code .hl-keyword-operator { color: #0000ff; }
+pre code .hl-keyword-repeat { color: #af00db; }
+pre code .hl-keyword-return { color: #af00db; }
+pre code .hl-keyword-type { color: #0000ff; }
+pre code .hl-label { color: #0451a5; }
+pre code .hl-markup { color: #800000; }
+pre code .hl-markup-environment { color: #800000; }
+pre code .hl-markup-environment-name { color: #800000; }
+pre code .hl-markup-heading { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-1-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #c72e0f; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #795e26; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #008000; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-5-markdown { color: #0000ff; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #800000; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #af00db; font-weight: bold; }
+pre code .hl-markup-italic { color: #343434; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #0451a5; }
+pre code .hl-markup-link-url { color: #343434; }
+pre code .hl-markup-list { color: #800000; }
+pre code .hl-markup-list-checked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #800000; background-color: #ffffff; font-weight: bold; }
+pre code .hl-markup-math { color: #800000; }
+pre code .hl-markup-quote { color: #800000; }
+pre code .hl-markup-raw { color: #343434; }
+pre code .hl-markup-raw-block { color: #343434; }
+pre code .hl-markup-raw-markdown { color: #c72e0f; }
+pre code .hl-markup-raw-markdown_inline { color: #c72e0f; }
+pre code .hl-markup-strikethrough { color: #343434; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #000080; font-weight: bold; }
+pre code .hl-markup-underline { color: #800000; text-decoration: underline; }
+pre code .hl-module { color: #16825d; }
+pre code .hl-module-builtin { color: #800000; }
+pre code .hl-namespace { color: #16825d; }
+pre code .hl-number { color: #098658; }
+pre code .hl-number-float { color: #098658; }
+pre code .hl-operator { color: #343434; }
+pre code .hl-property { color: #0451a5; }
+pre code .hl-punctuation-bracket { color: #343434; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #af00db; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #800000; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #c72e0f; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #008000; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #000080; }
+pre code .hl-punctuation-delimiter { color: #343434; }
+pre code .hl-punctuation-special { color: #343434; }
+pre code .hl-string { color: #c72e0f; }
+pre code .hl-string-documentation { color: #c72e0f; }
+pre code .hl-string-escape { color: #343434; }
+pre code .hl-string-regexp { color: #c72e0f; }
+pre code .hl-string-special { color: #343434; }
+pre code .hl-string-special-path { color: #343434; }
+pre code .hl-string-special-symbol { color: #343434; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #0000ff; }
+pre code .hl-tag-attribute { color: #0451a5; }
+pre code .hl-tag-builtin { color: #0000ff; }
+pre code .hl-tag-delimiter { color: #000000; }
+pre code .hl-type { color: #16825d; }
+pre code .hl-type-builtin { color: #0000ff; }
+pre code .hl-type-builtin-tsx { color: #16825d; }
+pre code .hl-type-builtin-typescript { color: #16825d; }
+pre code .hl-type-definition { color: #16825d; }
+pre code .hl-variable { color: #0451a5; }
+pre code .hl-variable-builtin { color: #0000ff; }
+pre code .hl-variable-member { color: #0451a5; }
+pre code .hl-variable-parameter { color: #0451a5; }
+pre code .hl-variable-parameter-builtin { color: #800000; }
+}
+@media (prefers-color-scheme: dark) {
+pre code .hl-attribute { color: #dcdcaa; }
+pre code .hl-attribute-builtin { color: #4ec9b0; }
+pre code .hl-boolean { color: #569cd6; }
+pre code .hl-character { color: #ce9178; }
+pre code .hl-character-special { color: #d4d4d4; }
+pre code .hl-comment { color: #6a9955; }
+pre code .hl-comment-documentation { color: #6a9955; }
+pre code .hl-comment-error { color: #f44747; font-weight: bold; }
+pre code .hl-comment-hint { color: #6a9955; }
+pre code .hl-comment-note { color: #4ec9b0; font-weight: bold; }
+pre code .hl-comment-todo { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-comment-warning { color: #d7ba7d; font-weight: bold; }
+pre code .hl-constant { color: #4fc1ff; }
+pre code .hl-constant-builtin { color: #569cd6; }
+pre code .hl-constant-macro { color: #4ec9b0; }
+pre code .hl-constructor { color: #569cd6; }
+pre code .hl-constructor-python { color: #4ec9b0; }
+pre code .hl-diff-delta { background-color: #4b1818; }
+pre code .hl-diff-minus { background-color: #6f1313; }
+pre code .hl-diff-plus { background-color: #4b5632; }
+pre code .hl-error { color: #f44747; }
+pre code .hl-function { color: #dcdcaa; }
+pre code .hl-function-builtin { color: #dcdcaa; }
+pre code .hl-function-call { color: #dcdcaa; }
+pre code .hl-function-macro { color: #dcdcaa; }
+pre code .hl-function-method { color: #dcdcaa; }
+pre code .hl-function-method-call { color: #dcdcaa; }
+pre code .hl-highlighted { background-color: #222222; }
+pre code .hl-keyword { color: #569cd6; }
+pre code .hl-keyword-conditional { color: #c586c0; }
+pre code .hl-keyword-conditional-ternary { color: #c586c0; }
+pre code .hl-keyword-coroutine { color: #569cd6; }
+pre code .hl-keyword-debug { color: #569cd6; }
+pre code .hl-keyword-directive { color: #569cd6; }
+pre code .hl-keyword-directive-define { color: #569cd6; }
+pre code .hl-keyword-exception { color: #c586c0; }
+pre code .hl-keyword-export { color: #569cd6; }
+pre code .hl-keyword-function { color: #569cd6; }
+pre code .hl-keyword-import { color: #c586c0; }
+pre code .hl-keyword-modifier { color: #569cd6; }
+pre code .hl-keyword-operator { color: #569cd6; }
+pre code .hl-keyword-repeat { color: #c586c0; }
+pre code .hl-keyword-return { color: #c586c0; }
+pre code .hl-keyword-type { color: #569cd6; }
+pre code .hl-label { color: #9cdcfe; }
+pre code .hl-markup { color: #d7ba7d; }
+pre code .hl-markup-environment { color: #d7ba7d; }
+pre code .hl-markup-environment-name { color: #d7ba7d; }
+pre code .hl-markup-heading { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-1 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-2-markdown { color: #ce9178; font-weight: bold; }
+pre code .hl-markup-heading-3 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-3-markdown { color: #dcdcaa; font-weight: bold; }
+pre code .hl-markup-heading-4 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-4-markdown { color: #6a9955; font-weight: bold; }
+pre code .hl-markup-heading-5 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6 { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-heading-6-markdown { color: #c586c0; font-weight: bold; }
+pre code .hl-markup-italic { color: #d4d4d4; font-style: italic; }
+pre code .hl-markup-link { text-decoration: underline; }
+pre code .hl-markup-link-label { color: #9cdcfe; }
+pre code .hl-markup-link-url { color: #d4d4d4; }
+pre code .hl-markup-list { color: #d7ba7d; }
+pre code .hl-markup-list-checked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-list-unchecked { color: #d7ba7d; background-color: #1f1f1f; font-weight: bold; }
+pre code .hl-markup-math { color: #d7ba7d; }
+pre code .hl-markup-quote { color: #d7ba7d; }
+pre code .hl-markup-raw { color: #d4d4d4; }
+pre code .hl-markup-raw-block { color: #d4d4d4; }
+pre code .hl-markup-raw-markdown { color: #ce9178; }
+pre code .hl-markup-raw-markdown_inline { color: #ce9178; }
+pre code .hl-markup-strikethrough { color: #d4d4d4; text-decoration: line-through; }
+pre code .hl-markup-strong { color: #569cd6; font-weight: bold; }
+pre code .hl-markup-underline { color: #d7ba7d; text-decoration: underline; }
+pre code .hl-module { color: #4ec9b0; }
+pre code .hl-module-builtin { color: #d7ba7d; }
+pre code .hl-namespace { color: #4ec9b0; }
+pre code .hl-number { color: #b5cea8; }
+pre code .hl-number-float { color: #b5cea8; }
+pre code .hl-operator { color: #d4d4d4; }
+pre code .hl-property { color: #9cdcfe; }
+pre code .hl-punctuation-bracket { color: #d4d4d4; }
+pre code .hl-punctuation-bracket-rainbow-1 { color: #c586c0; }
+pre code .hl-punctuation-bracket-rainbow-2 { color: #d7ba7d; }
+pre code .hl-punctuation-bracket-rainbow-3 { color: #18a2fe; }
+pre code .hl-punctuation-bracket-rainbow-4 { color: #ce9178; }
+pre code .hl-punctuation-bracket-rainbow-5 { color: #6a9955; }
+pre code .hl-punctuation-bracket-rainbow-6 { color: #646695; }
+pre code .hl-punctuation-delimiter { color: #d4d4d4; }
+pre code .hl-punctuation-special { color: #d4d4d4; }
+pre code .hl-string { color: #ce9178; }
+pre code .hl-string-documentation { color: #ce9178; }
+pre code .hl-string-escape { color: #d4d4d4; }
+pre code .hl-string-regexp { color: #ce9178; }
+pre code .hl-string-special { color: #d4d4d4; }
+pre code .hl-string-special-path { color: #d4d4d4; }
+pre code .hl-string-special-symbol { color: #d4d4d4; }
+pre code .hl-string-special-url { text-decoration: underline; }
+pre code .hl-tag { color: #569cd6; }
+pre code .hl-tag-attribute { color: #9cdcfe; }
+pre code .hl-tag-builtin { color: #569cd6; }
+pre code .hl-tag-delimiter { color: #808080; }
+pre code .hl-type { color: #4ec9b0; }
+pre code .hl-type-builtin { color: #569cd6; }
+pre code .hl-type-builtin-tsx { color: #4ec9b0; }
+pre code .hl-type-builtin-typescript { color: #4ec9b0; }
+pre code .hl-type-definition { color: #4ec9b0; }
+pre code .hl-variable { color: #9cdcfe; }
+pre code .hl-variable-builtin { color: #569cd6; }
+pre code .hl-variable-member { color: #9cdcfe; }
+pre code .hl-variable-parameter { color: #9cdcfe; }
+pre code .hl-variable-parameter-builtin { color: #d7ba7d; }
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script type="module">import katex from "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.mjs";
+(o => { for (const el of o.querySelectorAll('span.math:not([data-mathed]), div.math:not([data-mathed])')) { el.dataset.mathed = 1; katex.render(el.textContent, el, {displayMode: el.classList.contains('display'), throwOnError: false}); } })(document);</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@answerdotai/answerui@0/answerui/assets/styles.css"><link rel="stylesheet" href="../_fastship/fastship.css"><link rel="stylesheet" href="../pagefind/pagefind-component-ui.css"><link rel="stylesheet" href="../styles.css"><link rel="icon" href="../favicon.ico"><script type="module">
+const scriptUrl = new URL("../pagefind/pagefind-component-ui.js", document.baseURI);
+const bundleUrl = new URL(".", scriptUrl).href;
+const config = document.createElement("pagefind-config");
+config.setAttribute("bundle-path", bundleUrl);
+document.body.prepend(config);
+await import(scriptUrl.href);
+</script><script defer src="../_fastship/fastship.js"></script><meta name="description" content="The fast_app convenience wrapper for creating FastHTML apps and optional SQLite tables"><meta property="og:title" content="FastApp - python-fasthtml"><meta property="og:description" content="The fast_app convenience wrapper for creating FastHTML apps and optional SQLite tables"><meta property="og:site_name" content="python-fasthtml"><meta name="twitter:title" content="FastApp - python-fasthtml"><meta name="twitter:description" content="The fast_app convenience wrapper for creating FastHTML apps and optional SQLite tables"><meta name="twitter:image" content="https://www.fastht.ml/docs/og-image.png"><meta name="twitter:creator" content="@jeremyphoward"><meta name="twitter:site" content="@answerdotai"><meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="site-header"><a href="../index.html"><img class="site-logo" src="../logo.svg" alt="python-fasthtml"></a><details class="header-nav" open><summary>Menu</summary><nav aria-label="Primary"><ul><li><a href="https://fastht.ml">Home</a></li><li><a href="https://fastht.ml/about">Learn</a></li></ul></nav></details><div class="site-tools"><a href="https://github.com/answerdotai/fasthtml" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://x.com/answerdotai" aria-label="Fast.ai Twitter" title="Fast.ai Twitter"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a><pagefind-modal-trigger compact></pagefind-modal-trigger></div></header><div class="page-layout"><details class="site-nav" open><summary>Site navigation</summary><nav aria-label="Site"><ul><li><a href="../index.html">FastHTML</a></li><li><details open><summary><a href="../tutorials/index.html">Tutorials</a></summary><ul><li><a href="../tutorials/by_example.html">FastHTML By Example</a></li><li><a href="../tutorials/quickstart_for_web_devs.html">Web Devs Quickstart</a></li><li><a href="../tutorials/e2e.html">JS App Walkthrough</a></li><li><a href="../tutorials/jupyter_and_fasthtml.html">Using Jupyter to write FastHTML</a></li></ul></details></li><li><details open><summary><a href="../explains/index.html">Explanations</a></summary><ul><li><a href="../explains/explaining_xt_components.html">**FT** Components</a></li><li><a href="../explains/background_tasks.html">Background Tasks</a></li><li><a href="../explains/faq.html">FAQ</a></li><li><a href="../explains/minidataapi.html">MiniDataAPI Spec</a></li><li><a href="../explains/oauth.html">OAuth</a></li><li><a href="../explains/routes.html">Routes</a></li><li><a href="../explains/stripe.html">Stripe</a></li><li><a href="../explains/websockets.html">WebSockets</a></li></ul></details></li><li><details open><summary><a href="../ref/index.html">Reference</a></summary><ul><li><a href="../ref/concise_guide.html">Concise reference</a></li><li><a href="../ref/handlers.html">Handling handlers</a></li><li><a href="../ref/defining_xt_component.html">Custom Components</a></li><li><a href="../ref/best_practice.html">FastHTML Best Practices</a></li><li><a href="../ref/live_reload.html">Live Reloading</a></li><li><a href="../ref/response_types.html">Response Types</a></li></ul></details></li><li><details open><summary><a href="index.html">API</a></summary><ul><li><a href="core.html">Core</a></li><li><a href="components.html">Components</a></li><li><a href="xtend.html">Component extensions</a></li><li><a href="js.html">Javascript examples</a></li><li><a href="pico.html">Pico.css components</a></li><li><a href="svg.html">SVG</a></li><li><a href="jupyter.html">Jupyter compatibility</a></li><li><a href="oauth.html">OAuth</a></li><li><a href="cli.html">Command Line Tools</a></li><li><a href="authmw.html">Basic Auth Middleware</a></li><li><a href="fastapp.html" aria-current="page">FastApp</a></li><li><a href="proxy.html">Proxy</a></li><li><a href="toaster.html">Toaster</a></li><li><a href="vite.html">Vite</a></li></ul></details></li><li><details open><summary>unpublished</summary><ul><li><a href="../unpublished/tutorial_for_web_devs.html">BYO Blog</a></li></ul></details></li></ul></nav></details><aside class="page-side"><details open><summary>On this page</summary><nav class="toc" aria-label="On this page"><ol><li><a href="#fast_app">fast_app</a></li></ol></nav></details><div class="page-actions"><a class="page-markdown" href="fastapp.md">View as Markdown</a></div></aside><main prose><header class="title-block"><h1>FastApp</h1><p class="description">The <code>fast_app</code> convenience wrapper for creating FastHTML apps and optional SQLite tables</p></header><p><a href="fastapp.html#fast_app"><code>fast_app</code></a> creates a configured <a href="core.html#fasthtml"><code>FastHTML</code></a> application (or <code>FastHTMLWithLiveReload</code> when <code>live=True</code>), its route decorator, and optional <code>fastlite</code> SQLite tables in one call.</p>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-variable">app</span>, <span class="hl-variable">rt</span> <span class="hl-operator">=</span> <span class="hl-function">fast_app</span>()
+
+<span class="hl-function">@</span><span class="hl-function">rt</span>
+<span class="hl-keyword">def</span> <span class="hl-function">index</span>(): <span class="hl-keyword">return</span> <span class="hl-function">Titled</span>(<span class="hl-string">'Home'</span>, <span class="hl-function">P</span>(<span class="hl-string">'Hello'</span>))
+
+<span class="hl-function">serve</span>()
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<h3 id="fast_app">fast_app</h3>
+<div class="vm-code" data-lang="python"><pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">fast_app</span>(
+    <span class="hl-variable">db_file</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">str</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Database file name, if needed</span>
+    <span class="hl-variable">render</span>:<span class="hl-constructor">Optional</span>[<span class="hl-operator">&lt;</span><span class="hl-variable">built</span><span class="hl-operator">-</span><span class="hl-operator">in</span> <span class="hl-variable">function</span> <span class="hl-variable">callable</span><span class="hl-operator">&gt;</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Function used to render default database class</span>
+    <span class="hl-variable">hdrs</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">tuple</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Additional FT elements to add to &lt;HEAD&gt;</span>
+    <span class="hl-variable">ftrs</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">tuple</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Additional FT elements to add to end of &lt;BODY&gt;</span>
+    <span class="hl-variable">tbls</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">dict</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Experimental mapping from DB table names to dict table definitions</span>
+    <span class="hl-variable">before</span>:<span class="hl-constructor">Union</span>[<span class="hl-type">tuple</span>, <span class="hl-type">NoneType</span>, <span class="hl-variable">fasthtml</span>.<span class="hl-property">core</span>.<span class="hl-property">Beforeware</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Functions to call prior to calling handler</span>
+    <span class="hl-variable">middleware</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">tuple</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Standard Starlette middleware</span>
+    <span class="hl-variable">live</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-comment"># Enable live reloading</span>
+    <span class="hl-variable">debug</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-comment"># Passed to Starlette, indicating if debug tracebacks should be returned on errors</span>
+    <span class="hl-variable">title</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'FastHTML page'</span>, <span class="hl-comment"># Default page title</span>
+    <span class="hl-variable">routes</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">tuple</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Passed to Starlette</span>
+    <span class="hl-variable">exception_handlers</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">dict</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Passed to Starlette</span>
+    <span class="hl-variable">on_startup</span>:<span class="hl-constructor">Optional</span>[<span class="hl-operator">&lt;</span><span class="hl-variable">built</span><span class="hl-operator">-</span><span class="hl-operator">in</span> <span class="hl-variable">function</span> <span class="hl-variable">callable</span><span class="hl-operator">&gt;</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Passed to Starlette</span>
+    <span class="hl-variable">on_shutdown</span>:<span class="hl-constructor">Optional</span>[<span class="hl-operator">&lt;</span><span class="hl-variable">built</span><span class="hl-operator">-</span><span class="hl-operator">in</span> <span class="hl-variable">function</span> <span class="hl-variable">callable</span><span class="hl-operator">&gt;</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Passed to Starlette</span>
+    <span class="hl-variable">lifespan</span>:<span class="hl-constructor">Optional</span>[<span class="hl-operator">&lt;</span><span class="hl-variable">built</span><span class="hl-operator">-</span><span class="hl-operator">in</span> <span class="hl-variable">function</span> <span class="hl-variable">callable</span><span class="hl-operator">&gt;</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Passed to Starlette</span>
+    <span class="hl-variable">default_hdrs</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>, <span class="hl-comment"># Include default FastHTML headers such as HTMX script?</span>
+    <span class="hl-variable">pico</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">bool</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Include PicoCSS header?</span>
+    <span class="hl-variable">surreal</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">bool</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>, <span class="hl-comment"># Include surreal.js/scope headers?</span>
+    <span class="hl-variable">htmx</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">bool</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>, <span class="hl-comment"># Include HTMX header?</span>
+    <span class="hl-variable">htmx4</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">bool</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>, <span class="hl-comment"># Use HTMX 4? (False for legacy HTMX 2)</span>
+    <span class="hl-variable">htmx_cfg</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">dict</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Overrides for HTMX 4 htmx-config meta tag</span>
+    <span class="hl-variable">exts</span>:<span class="hl-constructor">Union</span>[<span class="hl-type">list</span>, <span class="hl-type">str</span>, <span class="hl-type">NoneType</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># HTMX extension names to include</span>
+    <span class="hl-variable">canonical</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>, <span class="hl-comment"># Automatically include canonical link?</span>
+    <span class="hl-variable">secret_key</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">str</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Signing key for sessions</span>
+    <span class="hl-variable">key_fname</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'.sesskey'</span>, <span class="hl-comment"># Session cookie signing key file name</span>
+    <span class="hl-variable">session_cookie</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'session_'</span>, <span class="hl-comment"># Session cookie name</span>
+    <span class="hl-variable">max_age</span>:<span class="hl-type">int</span><span class="hl-operator">=</span><span class="hl-number">31536000</span>, <span class="hl-comment"># Session cookie expiry time</span>
+    <span class="hl-variable">sess_path</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'/'</span>, <span class="hl-comment"># Session cookie path</span>
+    <span class="hl-variable">same_site</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'lax'</span>, <span class="hl-comment"># Session cookie same site policy</span>
+    <span class="hl-variable">sess_https_only</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-comment"># Session cookie HTTPS only?</span>
+    <span class="hl-variable">sess_domain</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">str</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Session cookie domain</span>
+    <span class="hl-variable">htmlkw</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">dict</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Attrs to add to the HTML tag</span>
+    <span class="hl-variable">bodykw</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">dict</span>]<span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-comment"># Attrs to add to the Body tag</span>
+    <span class="hl-variable">reload_attempts</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">int</span>]<span class="hl-operator">=</span><span class="hl-number">1</span>, <span class="hl-comment"># Number of reload attempts when live reloading</span>
+    <span class="hl-variable">reload_interval</span>:<span class="hl-constructor">Optional</span>[<span class="hl-type">int</span>]<span class="hl-operator">=</span><span class="hl-number">1000</span>, <span class="hl-comment"># Time between reload attempts in ms</span>
+    <span class="hl-variable">static_path</span>:<span class="hl-type">str</span><span class="hl-operator">=</span><span class="hl-string">'.'</span>, <span class="hl-comment"># Where the static file route points to, defaults to root dir</span>
+    <span class="hl-variable">body_wrap</span>:<span class="hl-operator">&lt;</span><span class="hl-variable">built</span><span class="hl-operator">-</span><span class="hl-operator">in</span> <span class="hl-variable">function</span> <span class="hl-variable">callable</span><span class="hl-operator">&gt;=</span><span class="hl-variable">noop_body</span>, <span class="hl-comment"># FT wrapper for body contents</span>
+    <span class="hl-variable">nb_hdrs</span>:<span class="hl-type">bool</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-comment"># If in notebook include headers inject headers in notebook DOM?</span>
+    <span class="hl-operator">**</span><span class="hl-variable">kwargs</span>
+):
+</code></pre><button class="vm-copy" type="button">Copy</button></div>
+<p><em>Create a FastHTML or FastHTMLWithLiveReload app, returning <code>(app, app.route)</code> when <code>db_file</code> is <code>None</code>.</em></p>
+<p>When <code>db_file</code> is given, opens it with <code>fastlite.database</code>, creates or migrates tables from <code>tbls</code> or kwargs (dict-valued kwargs create one table each; column-type kwargs create a single <code>items</code> table with <code>render</code> bound as <code>dc.__ft__</code>), and returns <code>(app, rt, tbl, dc)</code> for one table or <code>(app, rt, (tbl1, dc1), ...)</code> for multiple.</p>
+</main></div><pagefind-modal></pagefind-modal>
+</body>
+</html>
