@@ -77,49 +77,26 @@ def stacked_card(title, description, stacks, color):
             cls=f"rounded-3xl {color} lg:p-12 p-6 {col} m-body")
     )
 
-def accordion(id, question, answer, question_cls="", answer_cls="", container_cls=""):
+def accordion(question, answer, question_cls="", answer_cls="", container_cls=""):
+    checkbox = Input(id=True, type="checkbox", cls="collapsible-checkbox peer/collapsible hidden")
+    pad = "pl-6 lg:pl-8 pr-4 lg:pr-6"
+    expanded = "peer-checked/collapsible:max-h-[30rem] peer-checked/collapsible:pb-4 peer-checked/collapsible:lg:pb-6"
     return Div(
-        Input(id=f"collapsible-{id}", type="checkbox", cls=f"collapsible-checkbox peer/collapsible hidden"),
+        checkbox,
         Label(
             P(question, cls=f"flex-grow {question_cls}"),
-            Img(src=f"{icons}/plus-icon.svg", alt="Expand", cls=f"plus-icon w-6 h-6"),
-            Img(src=f"{icons}/minus-icon.svg", alt="Collapse", cls=f"minus-icon w-6 h-6"),
-            _for=f"collapsible-{id}",
-            cls="flex items-center cursor-pointer py-4 lg:py-6 pl-6 lg:pl-8 pr-4 lg:pr-6"),
-        P(answer, cls=f"overflow-hidden max-h-0 pl-6 lg:pl-8 pr-4 lg:pr-6 peer-checked/collapsible:max-h-[30rem] peer-checked/collapsible:pb-4 peer-checked/collapsible:lg:pb-6 transition-all duration-300 ease-in-out {answer_cls}"),
+            Img(src=f"{icons}/plus-icon.svg", alt="Expand", cls="plus-icon w-6 h-6"),
+            Img(src=f"{icons}/minus-icon.svg", alt="Collapse", cls="minus-icon w-6 h-6"),
+            _for=checkbox.id, cls=f"{center} cursor-pointer py-4 lg:py-6 {pad}"),
+        P(answer, cls=f"overflow-hidden max-h-0 {pad} {expanded} transition-all duration-300 ease-in-out {answer_cls}"),
         cls=container_cls)
 
-def video_player(txt):
-    return (
-        # Video Popup container - TODO make pretty
-        Div(
-            Div(
-                # 'Pastel green top bar',
-                Div(
-                    H3(txt, cls='text-green-800 font-semibold'),
-                        # 'Close button',
-                        Button('X', id='closePopup', cls='text-green-800 hover:text-green-950'),
-                    cls='bg-green-200 p-2 flex justify-between items-center'
-                ),
-                # 'YouTube video iframe',
-                Div(
-                Iframe(id='youtubeVideo', width='560', height='315', src='', frameborder='0', allowfullscreen=''),
-                cls='p-4'
-                ),
-                cls='bg-white rounded-lg shadow-lg overflow-hidden'
-            ),
-            id='videoPopup',
-            cls='hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center'
-        )
-    )
-
-yt_frame = """<iframe id="youtubeFrame" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>"""
-def video_button(txt, poster_src, video_duration, video_id, poster_alt="Video poster", youtube_icon_src="/assets/icons/youtube.svg", max_width="350px"):
+def video_button(txt, poster_src, video_duration, video_id):
     return (
         A(
-            Img(src=poster_src, width='240', height='120', cls='rounded-full w-[7.5rem] h-auto', alt=poster_alt),
+            Img(src=poster_src, width='240', height='120', cls='rounded-full w-[7.5rem] h-auto', alt='Video poster'),
             Span(txt, Span(video_duration, cls='s-body text-black/60'), cls=f'text-black {col}'),
-            P(Img(src=youtube_icon_src, width='41', height='30', alt='Youtube icon'), cls=f'flex-1 {center}'),
+            P(Img(src='/assets/icons/youtube.svg', width='41', height='30', alt='Youtube icon'), cls=f'flex-1 {center}'),
             Script(f"""
                 me().on('click', (e) => {{
                     e.preventDefault();
@@ -127,7 +104,7 @@ def video_button(txt, poster_src, video_duration, video_id, poster_alt="Video po
                     me('#youtube-player').setAttribute('src', 'https://www.youtube.com/embed/{video_id}');
                 }});"""),
             id="openVideo", href='#',
-            cls=f'{inset} p-2 rounded-full bg-white hover:bg-white/80 transition-colors duration-300 h-[76px] w-full max-w-[{max_width}] {center} gap-4'
+            cls=f'{inset} p-2 rounded-full bg-white hover:bg-white/80 transition-colors duration-300 h-[76px] w-full max-w-[350px] {center} gap-4'
         ),
         Div(
             Iframe(id="youtube-player", src="", cls="w-full aspect-video", allowfullscreen=True, allow="autoplay; encrypted-media"),

@@ -38,8 +38,8 @@ def card_3d_demo():
     card = card_3d("Mouseover me", bgurl, amt=1.5, left_align=True)
     return Div(card, style=cardcss)
 
-a_cls="s-body text-black/80 col-span-full",
-c_cls=f"{col} justify-between bg-purple/10 rounded-[1.25rem] {inset}",
+a_cls="s-body text-black/80 col-span-full"
+c_cls=f"{col} justify-between bg-purple/10 rounded-[1.25rem] {inset}"
 acc_cls=f"{col} gap-4 transition ease-out delay-[300ms]"
 qas = [
     ("What is this?", "This is a little demo of a reusable accordion component."),
@@ -47,9 +47,9 @@ qas = [
     ("What is HTMX?", "HTMX is a JavaScript library that extends browser interaction behavior.")]
 def accordion_demo():
     """UI components can be styled and reused. UI libraries can be installed using `pip`."""
-    accs = [accordion(id=id, question=q, answer=a,
+    accs = [accordion(q, a,
         question_cls="text-black s-body", answer_cls=a_cls, container_cls=c_cls)
-        for id,(q,a) in enumerate(qas)]
+        for q,a in qas]
     return Div(*accs, cls=acc_cls)
 
 list_class = "m-body text-black list-disc pl-5"
