@@ -11,9 +11,9 @@ def benefit(title, content):
         P(content, cls=f"l-body mt-6 lg:mt-6"),
         cls="w-full p-6 bg-soft-yellow rounded-2xl xl:p-12 lg:h-[22rem] lg:w-[26rem]")
 
-def faq_item(question, answer, id):
+def faq_item(question, answer):
     return accordion(
-        id=id, question=question, answer=answer,
+        question, answer,
         question_cls="text-black s-body",
         answer_cls="s-body text-black/80 col-span-full",
         container_cls=f"{col} justify-between bg-soft-blue rounded-[1.25rem] {bnset}"
@@ -47,7 +47,6 @@ def hero_section():
                     cls=f'{bnset} m-body px-4 py-1 rounded-full bg-black hover:bg-black/80 transition-colors duration-300 text-white h-[76px] w-full max-w-[350px] flex items-center justify-center'),
                 video_button('Watch intro', '/assets/thumb.png', '7min 30sec', "QqZUzkPcU7A?si=lTtHuMT5HPC66-49"),
                 cls=f'flex-1 {center} justify-center content-center flex-wrap lg:gap-6 gap-4 m-body'),
-                video_player('Try now'),
             cls=f'{col} flex-1 relative px-4 lg:px-16'),
         cls=f'{col} relative w-full h-screen max-h-[1024px] min-h-[720px] overflow-hidden bg-grey')
     )
@@ -174,7 +173,7 @@ def faq_section():
             section_header( "FAQ", "Questions? Answers.", "Your top FastHTML questions clarified.",
                 max_width=21, center=False),
             Div(
-                *[faq_item(question, answer, i+3) for i, (question, answer) in enumerate(faqs)],
+                *(faq_item(q,a) for q,a in faqs),
                 cls=f"{col} gap-4 {maxrem(32)} transition ease-out delay-[300ms]"),
             cls=f"{section_base} w-full mx-auto lg:flex-row items-start max-w-7xl"),
         bg_color="blue")
@@ -250,7 +249,6 @@ app,rt = fast_app(hdrs=hdrs, default_hdrs=False, bodykw=bodykw, on_startup=[star
 scripts = (
     Script(src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'),
     Script(src='https://cdnjs.cloudflare.com/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js'),
-    # Script(src='js/videoPopup.js'),
     Script(src='js/pythonHighlighter.js'),
     Script(src='js/carouselScroll.js'),
     Script(src='js/stack.js'),
